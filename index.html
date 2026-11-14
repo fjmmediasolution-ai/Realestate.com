@@ -4396,9 +4396,9 @@
               <table class="erp-table">
                 <thead>
                   <tr style="background: #0f172a; color: #ffffff;">
-                    <th style="color:#ffffff; width:60%;">Account Head / Financial Category</th>
-                    <th style="color:#ffffff; text-align: right; width:20%;">Item Total (Rs.)</th>
-                    <th style="color:#ffffff; text-align: right; width:20%;">Net Amount (Rs.)</th>
+                    <th style="background:#0f172a; color:#ffffff; width:60%;">Account Head / Financial Category</th>
+                    <th style="background:#0f172a; color:#ffffff; text-align: right; width:20%;">Item Total (Rs.)</th>
+                    <th style="background:#0f172a; color:#ffffff; text-align: right; width:20%;">Net Amount (Rs.)</th>
                   </tr>
                 </thead>
                 <tbody id="plTableBody">
@@ -5704,10 +5704,7 @@
                 <label>Official Corporate Email</label>
                 <input type="email" id="setCompanyEmail" placeholder="info@bilalheights.com" />
               </div>
-              <div>
-                <label>Tax / NTN / Authority Registration No</label>
-                <input type="text" id="setCompanyRegNo" placeholder="e.g. NTN: 9876543-2 / SBCA-102" />
-              </div>
+              
               <div class="form-group-full">
                 <label>Head Office Address (For Letterheads & Invoices)</label>
                 <textarea id="setCompanyAddress" rows="2" placeholder="Suite #, Main Boulevard, Clifton, Karachi..."></textarea>
@@ -6388,41 +6385,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-
-  
   <script>
-
-// ========================================================
-// SUPER FAST & LIGHTWEIGHT PDF GENERATION ENGINE
-// ========================================================
-function generateFastPDF(element, filename, orientation = 'portrait') {
-  if (typeof html2pdf === 'undefined') {
-    alert('PDF library load nahi ho saki. Internet connection check karein.');
-    return;
-  }
-
-  // Optimized Settings: 1.6 scale bohot sharp rehta hai aur 3-4x tez download hota hai
-  const opt = {
-    margin: [0, 0, 0, 0],
-    filename: filename,
-    image: { type: 'jpeg', quality: 0.88 },
-    html2canvas: {
-      scale: 1.6,          // 2.2 se kam kar ke 1.6 kiya (Instant Render)
-      useCORS: true,
-      scrollY: 0,
-      logging: false,      // Console freeze hone se rokega
-      removeContainer: true
-    },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: orientation },
-    pagebreak: { mode: ['css', 'legacy'] }
-  };
-
-  // Fast download trigger
-  html2pdf().set(opt).from(element).save().then(() => {
-    // Memory release taake software slow na ho
-    if (element && element.remove) element.remove();
-  });
-}
 
    // ========================================================
     // GLOBAL COMPANY PRINT PROFILE (WITH LOGO SIZE & SHIFT)
@@ -7555,7 +7518,7 @@ function loadFlats() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-   // 2. Download Official Project Profile PDF (Without Terms & Conditions - Clean Portfolio)
+   // 2. Download Official Project Profile PDF (Fixed - Single Page 100% Reliable Render)
     function downloadProjectPDF(projectId) {
       const p = allProjectsData.find(item => item.id === projectId);
       if (!p) {
@@ -7573,6 +7536,11 @@ function loadFlats() {
       const compEmail = comp.email || '';
       const compAddress = comp.address || 'Head Office, Karachi';
       const compLogo = comp.logo || settingLogoBase64 || '';
+
+      const termsText = document.getElementById('setLegalTermsText')?.value.trim() || 
+        "1. All bookings and allotments are governed under project bylaws.\n" +
+        "2. Possession rights will only be handed over upon 100% dues clearance.\n" +
+        "3. Building architecture, utilities, and structure are verified by engineering authorities.";
 
       const pdfWrapper = document.createElement('div');
       pdfWrapper.style.width = '210mm';
@@ -7597,86 +7565,93 @@ function loadFlats() {
                   </div>
                 ` : ''}
                 <div>
-                  <h1 style="margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #ffffff;"><b>${p.name || 'PROJECT PORTFOLIO'}</b></h1>
-                  <div style="font-size: 10px; color: #e2e8f0; font-weight: 800; letter-spacing: 0.8px; margin-top: 2px;">
-                    <b>${compName.toUpperCase()} • OFFICIAL PROJECT PORTFOLIO & SPECIFICATIONS</b>
+                  <h1 style="margin: 0; font-size: 23px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #ffffff;">${p.name || 'PROJECT PORTFOLIO'}</h1>
+                  <div style="font-size: 10px; color: #e2e8f0; font-weight: 700; letter-spacing: 0.8px; margin-top: 2px;">
+                    ${compName.toUpperCase()} • OFFICIAL PROJECT PORTFOLIO & SPECIFICATIONS
                   </div>
                 </div>
               </div>
               <div style="text-align: right; flex-shrink: 0;">
-                <div style="font-size: 11.5px; font-weight: 900; letter-spacing: 0.8px; background: rgba(255,255,255,0.15); padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); color: #ffffff;">
-                  <b>PROJECT OVERVIEW</b>
+                <div style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; background: rgba(255,255,255,0.15); padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); color: #ffffff;">
+                  PROJECT OVERVIEW
                 </div>
               </div>
             </div>
 
             <!-- Body Content -->
-            <div style="padding: 16px 28px 10px 28px; box-sizing: border-box; width: 100%;">
+            <div style="padding: 14px 28px 6px 28px; box-sizing: border-box; width: 100%;">
               
               <!-- Upper Info Bar (Project Identity & Issuance Meta) -->
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px;">
                 <div style="width: 50%;">
-                  <div style="font-size: 10px; font-weight: 900; color: #525866; text-transform: uppercase; margin-bottom: 2px;"><b>PROJECT IDENTITY:</b></div>
-                  <div style="font-size: 17px; font-weight: 900; color: #0f172a; text-transform: uppercase;"><b>${p.name || 'N/A'}</b></div>
-                  <div style="font-size: 11.5px; color: #334155; margin-top: 3px;">Developer: <strong style="color: #0f172a;"><b>${compName}</b></strong></div>
-                  <div style="font-size: 11.5px; color: #475569;">City: <strong style="color: #0f172a;"><b>${p.city || 'Karachi'}</b></strong></div>
-                  <div style="font-size: 11.5px; color: #475569;">Phone: <b>${compPhone}</b> ${compWhatsapp ? ' | WhatsApp: <b>' + compWhatsapp + '</b>' : ''}</div>
-                  <div style="font-size: 11.5px; color: #475569;">Email: <b>${compEmail}</b></div>
+                  <div style="font-size: 10px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 2px;">PROJECT IDENTITY:</div>
+                  <div style="font-size: 16px; font-weight: 900; color: #0f172a; text-transform: uppercase;">${p.name || 'N/A'}</div>
+                  <div style="font-size: 11px; color: #334155; margin-top: 2px;">Developer: <strong style="color: #0f172a;">${compName}</strong></div>
+                  <div style="font-size: 11px; color: #475569;">City: <strong style="color: #0f172a;">${p.city || 'Karachi'}</strong></div>
+                  <div style="font-size: 11px; color: #475569;">Phone: <strong>${compPhone}</strong> ${compWhatsapp ? ' | WhatsApp: <strong>' + compWhatsapp + '</strong>' : ''}</div>
+                  <div style="font-size: 11px; color: #475569;">Email: <strong>${compEmail}</strong></div>
                 </div>
 
                 <div style="width: 48%; text-align: right;">
-                  <div style="font-size: 10px; font-weight: 900; color: #525866; text-transform: uppercase; margin-bottom: 2px;"><b>ISSUANCE DETAILS:</b></div>
-                  <div style="font-size: 13px; font-weight: 900; color: #0f172a;"><b>Corporate Portfolio Dossier</b></div>
-                  <div style="font-size: 11.5px; color: #475569; margin-top: 3px;">Date: <strong style="color: #0f172a;"><b>${todayDate}</b></strong></div>
-                  <div style="font-size: 11px; color: #475569; margin-top: 3px; line-height: 1.35;">Head Office: <b>${compAddress}</b></div>
+                  <div style="font-size: 10px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 2px;">ISSUANCE DETAILS:</div>
+                  <div style="font-size: 12px; font-weight: 800; color: #0f172a;">Corporate Portfolio Dossier</div>
+                  <div style="font-size: 11px; color: #475569; margin-top: 2px;">Date: <strong style="color: #0d47a1;">${todayDate}</strong></div>
+                  <div style="font-size: 10.5px; color: #475569; margin-top: 2px; line-height: 1.35;">Head Office: <strong>${compAddress}</strong></div>
                 </div>
               </div>
 
-              <!-- Main Location / Address Banner -->
-              <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #525866; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;">
-                <div style="font-size: 10px; font-weight: 900; color: #525866; text-transform: uppercase; margin-bottom: 2px;"><b>LOCATION / SITE ADDRESS:</b></div>
-                <div style="font-size: 13px; font-weight: 800; color: #0f172a; line-height: 1.4;">${p.location || 'N/A'}</div>
+              <!-- Main Address Banner -->
+              <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 4px solid #0d47a1; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
+                <div style="font-size: 10px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 2px;">LOCATION / SITE ADDRESS:</div>
+                <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; line-height: 1.4;">${p.location || 'N/A'}</div>
               </div>
 
-              <!-- 4 Specifications Cards -->
-              <table style="width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 14px;">
+              <!-- 4 Specifications Cards (Reliable Table Layout - No Blank Bug) -->
+              <table style="width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 12px;">
                 <tr>
-                  <td style="width: 50%; padding-right: 8px; padding-bottom: 10px;">
+                  <td style="width: 50%; padding-right: 6px; padding-bottom: 10px;">
                     <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 10px 14px;">
-                      <small style="font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;"><b>TOTAL FLOORS</b></small>
-                      <div style="font-size: 16px; font-weight: 900; color: #0f172a;"><b>${p.floors || 'N/A'}</b></div>
+                      <small style="font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;">TOTAL FLOORS</small>
+                      <div style="font-size: 15px; font-weight: 900; color: #0f172a;">${p.floors || 'N/A'}</div>
                     </div>
                   </td>
-                  <td style="width: 50%; padding-left: 8px; padding-bottom: 10px;">
+                  <td style="width: 50%; padding-left: 6px; padding-bottom: 10px;">
                     <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 10px 14px;">
-                      <small style="font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;"><b>TOTAL FLATS / UNITS</b></small>
-                      <div style="font-size: 16px; font-weight: 900; color: #16a34a;"><b>${p.flatsCount || '0'} Units</b></div>
+                      <small style="font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;">TOTAL FLATS / UNITS</small>
+                      <div style="font-size: 15px; font-weight: 900; color: #16a34a;">${p.flatsCount || '0'} Units</div>
                     </div>
                   </td>
                 </tr>
                 <tr>
-                  <td style="width: 50%; padding-right: 8px;">
+                  <td style="width: 50%; padding-right: 6px;">
                     <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 10px 14px;">
-                      <small style="font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;"><b>PROJECT CITY</b></small>
-                      <div style="font-size: 16px; font-weight: 900; color: #0284c7;"><b>${p.city || 'Karachi'}</b></div>
+                      <small style="font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;">PROJECT CITY</small>
+                      <div style="font-size: 15px; font-weight: 900; color: #0284c7;">${p.city || 'Karachi'}</div>
                     </div>
                   </td>
-                  <td style="width: 50%; padding-left: 8px;">
+                  <td style="width: 50%; padding-left: 6px;">
                     <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 10px 14px;">
-                      <small style="font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;"><b>PROJECT STATUS</b></small>
-                      <div style="font-size: 16px; font-weight: 900; color: #15803d;"><b>Active Construction</b></div>
+                      <small style="font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 2px;">PROJECT STATUS</small>
+                      <div style="font-size: 15px; font-weight: 900; color: #15803d;">Active Construction</div>
                     </div>
                   </td>
                 </tr>
               </table>
 
-              <!-- PROJECT DESCRIPTION BOX (PROMINENT & EXPANDED) -->
-              <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #525866; border-radius: 8px; padding: 14px 16px; margin-top: 6px; box-sizing: border-box;">
-                <div style="font-size: 11px; font-weight: 900; color: #525866; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 7px;">
-                  <i class="fa-solid fa-align-left"></i> <b>DESCRIPTION / PROJECT HIGHLIGHTS:</b>
+              ${p.description ? `
+                <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 9px 14px; margin-bottom: 12px;">
+                  <div style="font-size: 10px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 2px;">DESCRIPTION / PROJECT HIGHLIGHTS:</div>
+                  <div style="font-size: 11px; color: #334155; line-height: 1.4;">${p.description}</div>
                 </div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #0f172a; line-height: 1.6; white-space: pre-line; word-break: break-word;">
-                  ${p.description && p.description.trim() ? p.description.trim() : 'Project details and architectural specifications recorded in engineering archives.'}
+              ` : ''}
+
+              <!-- Terms & Conditions Box -->
+              <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 14px;">
+                <div style="font-size: 10px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 3px;">
+                  TERMS & CONDITIONS:
+                </div>
+                <div style="font-size: 8.5px; color: #334155; line-height: 1.45; white-space: pre-line;">
+                  ${termsText}
                 </div>
               </div>
 
@@ -7684,20 +7659,20 @@ function loadFlats() {
           </div>
 
           <!-- Bottom: Clean Footer with Authorized Sign -->
-          <div style="padding: 0 28px 28px 28px; display: flex; justify-content: space-between; align-items: flex-end; box-sizing: border-box; width: 100%;">
+          <div style="padding: 0 28px 24px 28px; display: flex; justify-content: space-between; align-items: flex-end; box-sizing: border-box; width: 100%;">
             
             <!-- Left: Authorized Person Signature -->
-            <div style="text-align: center; width: 220px;">
-              <div style="height: 38px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 900; color: #0f172a; text-transform: uppercase;">
-                <b>AUTHORIZED PERSON SIGNATURE</b>
+            <div style="text-align: center; width: 210px;">
+              <div style="height: 35px;"></div>
+              <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10.5px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
+                AUTHORIZED PERSON SIGNATURE
               </div>
-              <div style="font-size: 9.5px; color: #64748b; font-weight: 700;">(Corporate Management)</div>
+              <div style="font-size: 9px; color: #64748b; font-weight: 600;">(Corporate Management)</div>
             </div>
 
             <!-- Right: System Footer Meta -->
-            <div style="font-size: 10px; color: #64748b; text-align: right;">
-              <strong style="color: #0f172a; font-size: 11.5px;"><b>BILLAL HEIGHTS Enterprise Edition</b></strong><br>
+            <div style="font-size: 9.5px; color: #64748b; text-align: right;">
+              <strong style="color: #0f172a; font-size: 11px;">BILLAL HEIGHTS Enterprise Edition</strong><br>
               Official Documentation & Engineering Record
             </div>
 
@@ -7706,8 +7681,20 @@ function loadFlats() {
         </div>
       `;
 
-      // Fast PDF Engine se download
-      generateFastPDF(pdfWrapper, `Project_${(p.name || 'Project').replace(/\s+/g, '_')}_Portfolio.pdf`, 'portrait');
+      const opt = {
+        margin: [0, 0, 0, 0],
+        filename: `Project_${(p.name || 'Project').replace(/\s+/g, '_')}_Portfolio.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
+      };
+
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(pdfWrapper).save();
+      } else {
+        alert('PDF library load nahi ho saki. Internet connection check karein.');
+      }
     }
 
 function updateFlatsFilterProjects() {
@@ -8866,8 +8853,8 @@ db.collection('customers').onSnapshot(snap => {
           .filter(p => p.customerId === c.id)
           .reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
 
-        const downPayment = parseFloat(fin.downPayment) || 0;
-        const totalPaid = Math.max(pastPaid, downPayment);
+        // Sirf wahi paid count hoga jiski actual raseed kati ho
+        const totalPaid = pastPaid;
         const rem = Math.max(0, totPrice - totalPaid);
 
         totalReceived += totalPaid;
@@ -8920,13 +8907,12 @@ db.collection('customers').onSnapshot(snap => {
       const fin = c.financials || {};
       const totPrice = parseFloat(fin.totalPrice) || 0;
 
-      // Customer payments calculate karna
+      // Sirf actual receipt vouchers calculate karna
       const pastPaid = (allPaymentsData || [])
         .filter(p => p.customerId === c.id)
         .reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
 
-      const downPayment = parseFloat(fin.downPayment) || 0;
-      const paid = Math.max(pastPaid, downPayment);
+      const paid = pastPaid;
       const rem = Math.max(0, totPrice - paid);
 
       totalReceived += paid;
@@ -9076,7 +9062,20 @@ db.collection('customers').onSnapshot(snap => {
       </div>
     `;
 
-    generateFastPDF(pdfWrapper, `Customer_Directory_Report_${todayDate.replace(/\s+/g, '_')}.pdf`, 'landscape');
+    const opt = {
+      margin: [0, 0, 0, 0],
+      filename: `Customer_Directory_Report_${todayDate.replace(/\s+/g, '_')}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2.2, useCORS: true, scrollY: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+
+    if (typeof html2pdf !== 'undefined') {
+      html2pdf().set(opt).from(pdfWrapper).save();
+    } else {
+      alert('PDF library load nahi ho saki. Internet connection check karein.');
+    }
   }
     // Missing Helper: Flats for Transfer dropdown
     function populateFlatsForTransfer() {
@@ -9738,12 +9737,11 @@ openAndSwitch('purchaserSubmenu', 'navPurchaserParent', 'purchaserDetails', 'sub
         const o1 = c.firstOwner || c.secondOwner || {};
         const docs = c.documents || {};
 
-        // Helper function for download button
-        function getDownloadButton(fileData, docLabel, colorBg) {
-          if (fileData) {
+        function getDownloadButton(docKey, docLabel, colorBg) {
+          if (docs[docKey]) {
             return `
               <button 
-                onclick="downloadCustomerFile('${fileData}', '${(o1.name || 'Customer').replace(/\s+/g, '_')}_Flat_${c.flatNo}_${docLabel}')" 
+                onclick="downloadCustomerDocById('${c.id}', '${docKey}', '${docLabel}')" 
                 style="background:${colorBg}; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 2px 6px rgba(0,0,0,0.1);" 
                 title="Download ${docLabel}">
                 <i class="fa-solid fa-download"></i> Download
@@ -9771,17 +9769,17 @@ openAndSwitch('purchaserSubmenu', 'navPurchaserParent', 'purchaserDetails', 'sub
             
             <!-- CNIC Download -->
             <td style="text-align:center;">
-              ${getDownloadButton(docs.cnic, 'CNIC_Copy', '#2563eb')}
+              ${getDownloadButton('cnic', 'CNIC_Copy', '#2563eb')}
             </td>
 
             <!-- Payment Slip Download -->
             <td style="text-align:center;">
-              ${getDownloadButton(docs.payment, 'Payment_Receipt', '#16a34a')}
+              ${getDownloadButton('payment', 'Payment_Receipt', '#16a34a')}
             </td>
 
             <!-- Transfer / Other Download -->
             <td style="text-align:center;">
-              ${getDownloadButton(docs.other, 'Transfer_Deed_Doc', '#d97706')}
+              ${getDownloadButton('other', 'Transfer_Deed_Doc', '#d97706')}
             </td>
           </tr>
         `;
@@ -9821,25 +9819,58 @@ openAndSwitch('purchaserSubmenu', 'navPurchaserParent', 'purchaserDetails', 'sub
       renderCustomerDocsArchive(filtered);
     }
 
-    // 3. Direct File Download Handler
+    // 3. Direct File Download Handler (Blob Support ke sath - Har PDF/Image 100% Download Hogi)
+    function downloadCustomerDocById(custId, docKey, docLabel) {
+      const c = allCustomersData.find(x => x.id === custId);
+      if (!c || !c.documents || !c.documents[docKey]) {
+        alert('File data mojood nahi hai.');
+        return;
+      }
+      const o1 = c.firstOwner || c.secondOwner || {};
+      const cleanName = (o1.name || 'Customer').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const cleanFlat = (c.flatNo || 'Unit').replace(/[^a-zA-Z0-9_-]/g, '_');
+      downloadCustomerFile(c.documents[docKey], `${cleanName}_Flat_${cleanFlat}_${docLabel}`);
+    }
+
     function downloadCustomerFile(base64Data, filenamePrefix) {
       if (!base64Data) {
         alert('File data mojood nahi hai.');
         return;
       }
 
-      // Extension dhoondein (PNG, JPG, PDF etc.)
       let ext = '.png';
       if (base64Data.includes('application/pdf')) ext = '.pdf';
       else if (base64Data.includes('image/jpeg')) ext = '.jpg';
       else if (base64Data.includes('image/png')) ext = '.png';
 
-      const downloadLink = document.createElement('a');
-      downloadLink.href = base64Data;
-      downloadLink.download = `${filenamePrefix}${ext}`;
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
+      try {
+        const parts = base64Data.split(',');
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+        const byteString = atob(parts[1]);
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        const blob = new Blob([ab], { type: mime });
+        const blobUrl = URL.createObjectURL(blob);
+
+        const downloadLink = document.createElement('a');
+        downloadLink.href = blobUrl;
+        downloadLink.download = `${filenamePrefix}${ext}`;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      } catch (err) {
+        const downloadLink = document.createElement('a');
+        downloadLink.href = base64Data;
+        downloadLink.download = `${filenamePrefix}${ext}`;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+      }
     }
 
 // Auto calculate 100% share between Owner 1 and Owner 2 without blocking typing
@@ -11129,7 +11160,6 @@ openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'addOfficeExpense', 'subAd
         phone: document.getElementById('setCompanyPhone').value.trim(),
         whatsapp: document.getElementById('setCompanyWhatsapp').value.trim(),
         email: document.getElementById('setCompanyEmail').value.trim(),
-        regNo: document.getElementById('setCompanyRegNo').value.trim(),
         address: document.getElementById('setCompanyAddress').value.trim(),
         logo: settingLogoBase64 || '',
         stamp: settingStampBase64 || '',
@@ -11177,7 +11207,6 @@ openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'addOfficeExpense', 'subAd
           if (s.phone) document.getElementById('setCompanyPhone').value = s.phone;
           if (s.whatsapp) document.getElementById('setCompanyWhatsapp').value = s.whatsapp;
           if (s.email) document.getElementById('setCompanyEmail').value = s.email;
-          if (s.regNo) document.getElementById('setCompanyRegNo').value = s.regNo;
           if (s.address) document.getElementById('setCompanyAddress').value = s.address;
           if (s.currency) document.getElementById('setCurrencySymbol').value = s.currency;
           if (s.defaultTenure) document.getElementById('setDefaultPlanDuration').value = s.defaultTenure;
@@ -12020,25 +12049,17 @@ loadLicenseSettings();
       document.getElementById('payCustMobile').value = o1.mobile || 'N/A';
 
       const totalPrice = parseNumericValue(cust.financials?.totalPrice);
-      const bookingDownPayment = parseNumericValue(cust.financials?.downPayment);
 
-      // Is customer / flat ki tamam jama shuda payments dhoondein
+      // Is customer / flat ki sirf woh payments lein jinki official receipt kati hai
       const pastPayments = (allPaymentsData || []).filter(p => 
         (p.customerId && p.customerId === customerId) ||
         (p.flatNo && cust.flatNo && String(p.flatNo).trim().toLowerCase() === String(cust.flatNo).trim().toLowerCase())
       );
 
-      // Check karein ke kiya 'Down Payment' ki alag se receipt kati hai ya nahi
-      const hasRecordedDownPayment = pastPayments.some(p => p.head === 'Down Payment' || p.head === 'Booking / Down Payment');
+      // Sirf actual receipt vouchers ka total
+      const totalPaidSoFar = pastPayments.reduce((sum, p) => sum + parseNumericValue(p.amount), 0);
 
-      let totalPaidSoFar = pastPayments.reduce((sum, p) => sum + parseNumericValue(p.amount), 0);
-
-      // Agar alag receipt nahi kati to Registration ke waqt di gayi Down Payment (Top Payment) ko jama karein
-      if (!hasRecordedDownPayment && bookingDownPayment > 0) {
-        totalPaidSoFar += bookingDownPayment;
-      }
-
-      // Baqaya raqam = Total Price - (Down Payment + Installments)
+      // Baqaya raqam = Total Agreed Price - Actual Paid Vouchers
       const currentRemaining = Math.max(0, totalPrice - totalPaidSoFar);
 
       document.getElementById('payCurrentBalance').value = `Rs. ${currentRemaining.toLocaleString()}`;
@@ -12090,17 +12111,7 @@ loadLicenseSettings();
         totalRecovered += parseNumericValue(p.amount);
       });
 
-      // Customers ki registration wali Down Payments (Top Payments) ko bhi total received mein shamil karein
-      (allCustomersData || []).forEach(c => {
-        const down = parseNumericValue(c.financials?.downPayment);
-        const hasRec = allPaymentsData.some(p => 
-          ((p.customerId && p.customerId === c.id) || (p.flatNo && c.flatNo && p.flatNo === c.flatNo)) && 
-          (p.head === 'Down Payment' || p.head === 'Booking / Down Payment')
-        );
-        if (!hasRec && down > 0) {
-          totalRecovered += down;
-        }
-      });
+      // Registration down payment auto-add nahi hogi (Total Recovered sirf actual receipts se count hoga)
 
       let totalAgreedMarket = 0;
       allCustomersData.forEach(c => {
@@ -12277,39 +12288,39 @@ loadLicenseSettings();
 
   // 1. CUSTOMER PAYMENT RECEIPT (DYNAMIC FROM SETTINGS + STRICT SINGLE PAGE A4)
     function downloadPaymentReceiptPDF(p) {
+      if (!p) {
+        alert("Payment record mojood nahi hai.");
+        return;
+      }
+
       const pAmount = parseNumericValue(p.amount);
       const pPrev = parseNumericValue(p.previousBalance);
       const pRem = parseNumericValue(p.remainingBalance);
       const todayDate = p.date || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
-      // Settings se live Company Name, Address, Phone, Logo aur NTN uthana
-      const compName = document.getElementById('setCompanyName')?.value.trim() || 'Bilal Builders & Developers';
-      const compProject = document.getElementById('setProjectTitle')?.value.trim() || 'BILAL HEIGHTS';
-      const compPhone = document.getElementById('setCompanyPhone')?.value.trim() || '021-35890000';
-      const compWhatsapp = document.getElementById('setCompanyWhatsapp')?.value.trim() || '';
-      const compEmail = document.getElementById('setCompanyEmail')?.value.trim() || 'info@bilalheights.com';
-      const compRegNo = document.getElementById('setCompanyRegNo')?.value.trim() || 'NTN: 9876543-2';
-      const compAddress = document.getElementById('setCompanyAddress')?.value.trim() || 'Main Clifton Boulevard, Block 5, Clifton, Karachi';
-
-      let compLogo = settingLogoBase64;
-      if (!compLogo) {
-        const logoEl = document.getElementById('setLogoImg');
-        if (logoEl && logoEl.src && logoEl.style.display !== 'none' && !logoEl.src.includes('undefined')) {
-          compLogo = logoEl.src;
-        }
-      }
+      // Settings se Company Profile, Logo, aur Positions safely load karna
+      const comp = getCompanyPrintProfile();
+      const compName = comp.name || 'Bilal Builders & Developers';
+      const compProject = comp.project || 'BILAL HEIGHTS';
+      const compPhone = comp.phone || '021-35890000';
+      const compWhatsapp = comp.whatsapp || '';
+      const compEmail = comp.email || 'info@bilalheights.com';
+      const compAddress = comp.address || 'Main Clifton Boulevard, Block 5, Clifton, Karachi';
+      const compLogo = comp.logo || settingLogoBase64 || '';
 
       const pdfWrapper = document.createElement('div');
-      pdfWrapper.style.width = '100%';
+      pdfWrapper.style.width = '210mm';
+      pdfWrapper.style.minWidth = '210mm';
       pdfWrapper.style.maxWidth = '210mm';
       pdfWrapper.style.margin = '0 auto';
+      pdfWrapper.style.padding = '0';
       pdfWrapper.style.background = '#ffffff';
       pdfWrapper.style.color = '#1e293b';
       pdfWrapper.style.fontFamily = "'Plus Jakarta Sans', Arial, sans-serif";
       pdfWrapper.style.boxSizing = 'border-box';
 
       pdfWrapper.innerHTML = `
-        <div style="background:#ffffff; width:210mm; height:295mm; max-height:295mm; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; overflow:hidden; position:relative;">
+        <div style="background:#ffffff; width:210mm; min-height:295mm; height:295mm; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; overflow:hidden; position:relative; margin:0 auto; padding:0;">
           
           <div>
             <!-- Top Slate Grey Header (#525866) with Logo -->
@@ -12319,7 +12330,11 @@ loadLicenseSettings();
                   <div style="height: 85px; max-width: 160px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     <img src="${compLogo}" style="height: ${comp.logoSize || 85}px; max-height: 85px; max-width: 160px; object-fit: contain; transform: translate(${comp.logoX || 0}px, ${comp.logoY || 0}px);" alt="Logo" />
                   </div>
-                ` : ''}
+                ` : `
+                  <div style="width: 48px; height: 48px; border-radius: 10px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 22px;">
+                    <i class="fa-solid fa-receipt"></i>
+                  </div>
+                `}
                 <div>
                   <h1 style="margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #ffffff;">RECEIPT</h1>
                   <div style="font-size: 10px; color: #e2e8f0; font-weight: 700; letter-spacing: 0.8px; margin-top: 2px;">${compProject.toUpperCase()} • PAYMENT ACKNOWLEDGEMENT</div>
@@ -12332,45 +12347,45 @@ loadLicenseSettings();
               </div>
             </div>
 
-            <!-- Bill To & From Meta (Dynamic from Settings) -->
-            <div style="padding: 18px 34px 6px 34px;">
+            <!-- Bill To & From Meta -->
+            <div style="padding: 18px 34px 6px 34px; box-sizing: border-box; width: 100%;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
                 <div style="width: 48%;">
-                  <div style="font-size: 13px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 4px;">Bill To (Customer):</div>
-                  <div style="font-size: 14.5px; font-weight: 800; color: #0f172a;">${p.customerName || 'Valued Customer'}</div>
-                  <div style="font-size: 11.5px; color: #475569; margin-top: 2px;">CNIC: <b>${p.customerCnic || '-'}</b></div>
-                  <div style="font-size: 11.5px; color: #475569;">Phone: <b>${p.customerMobile || '-'}</b></div>
-                  <div style="font-size: 11.5px; color: #0284c7; font-weight: 700; margin-top: 2px;">Property: Flat ${p.flatNo} (${p.floor || 'Standard Floor'})</div>
+                  <div style="font-size: 11px; font-weight: 800; color: #525866; text-transform: uppercase; margin-bottom: 3px;">Bill To (Customer):</div>
+                  <div style="font-size: 15px; font-weight: 800; color: #0f172a;">${p.customerName || 'Valued Customer'}</div>
+                  <div style="font-size: 11px; color: #475569; margin-top: 2px;">CNIC: <b>${p.customerCnic || '-'}</b></div>
+                  <div style="font-size: 11px; color: #475569;">Phone: <b>${p.customerMobile || '-'}</b></div>
+                  <div style="font-size: 11.5px; color: #0284c7; font-weight: 700; margin-top: 2px;">Property: Flat ${p.flatNo || '-'} (${p.floor || 'Standard Floor'})</div>
                 </div>
 
                 <div style="width: 48%; text-align: right;">
-                  <div style="font-size: 13px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 4px;">From (Issuer):</div>
-                  <div style="font-size: 14.5px; font-weight: 800; color: #0f172a;">${compName}</div>
+                  <div style="font-size: 11px; font-weight: 800; color: #525866; text-transform: uppercase; margin-bottom: 3px;">From (Issuer):</div>
+                  <div style="font-size: 15px; font-weight: 800; color: #0f172a;">${compName}</div>
                   <div style="font-size: 11px; color: #475569; margin-top: 2px; line-height: 1.35;">${compAddress}</div>
-                  <div style="font-size: 11.5px; color: #475569; margin-top: 2px;">Tel: <b>${compPhone}</b> ${compWhatsapp ? ' | WA: <b>' + compWhatsapp + '</b>' : ''}</div>
-                  ${compRegNo ? `<div style="font-size: 11px; color: #059669; font-weight: 700; margin-top: 2px;">${compRegNo}</div>` : ''}
+                  <div style="font-size: 11px; color: #475569; margin-top: 2px;">Tel: <b>${compPhone}</b> ${compWhatsapp ? ' | WA: <b>' + compWhatsapp + '</b>' : ''}</div>
                 </div>
               </div>
 
-              <!-- Date -->
-              <div style="font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 14px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px;">
-                Date: <span style="font-weight: 600; color: #0f172a;">${todayDate}</span>
+              <!-- Date & Mode Bar -->
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 14px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px;">
+                <div>Date: <span style="font-weight: 600; color: #0f172a;">${todayDate}</span></div>
+                <div style="font-size: 11px; color: #64748b;">Payment Mode: <strong style="color: #0f172a;">${p.mode || 'Cash'}</strong> ${(p.reference && p.reference !== 'N/A') ? '(' + p.reference + ')' : ''}</div>
               </div>
 
               <!-- Items Table -->
-              <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11.5px;">
+              <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
                 <thead>
-                  <tr style="background: #0d47a1; color: #ffffff;">
-                    <th style="padding: 9px 12px; text-align: left; font-weight: 700; width: 48%; border: 1px solid #0d47a1;">Description</th>
-                    <th style="padding: 9px 12px; text-align: center; font-weight: 700; width: 14%; border: 1px solid #0d47a1;">Qty</th>
-                    <th style="padding: 9px 12px; text-align: right; font-weight: 700; width: 18%; border: 1px solid #0d47a1;">Price</th>
-                    <th style="padding: 9px 12px; text-align: right; font-weight: 700; width: 20%; border: 1px solid #0d47a1;">Total</th>
+                  <tr style="background: #525866; color: #ffffff;">
+                    <th style="padding: 9px 12px; text-align: left; font-weight: 700; width: 48%; border: 1px solid #525866;">Description</th>
+                    <th style="padding: 9px 12px; text-align: center; font-weight: 700; width: 14%; border: 1px solid #525866;">Qty</th>
+                    <th style="padding: 9px 12px; text-align: right; font-weight: 700; width: 18%; border: 1px solid #525866;">Price</th>
+                    <th style="padding: 9px 12px; text-align: right; font-weight: 700; width: 20%; border: 1px solid #525866;">Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr style="border-bottom: 1px solid #e2e8f0;">
                     <td style="padding: 10px 12px; color: #334155; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; font-weight: 600;">
-                      ${p.head || 'Monthly Installment'} (Flat ${p.flatNo})
+                      ${p.head || 'Monthly Installment'} (Flat ${p.flatNo || '-'})
                     </td>
                     <td style="padding: 10px 12px; text-align: center; color: #64748b; border-right: 1px solid #e2e8f0;">1</td>
                     <td style="padding: 10px 12px; text-align: right; color: #334155; border-right: 1px solid #e2e8f0;">Rs. ${pAmount.toLocaleString()}</td>
@@ -12393,27 +12408,21 @@ loadLicenseSettings();
 
               <!-- Amount Paid Ribbon -->
               <div style="display: flex; justify-content: flex-end; margin-bottom: 18px;">
-                <div style="background: #0d47a1; color: #ffffff; padding: 9px 24px; border-radius: 6px; display: flex; gap: 28px; align-items: center; min-width: 240px; justify-content: space-between;">
+                <div style="background: #525866; color: #ffffff; padding: 9px 24px; border-radius: 6px; display: flex; gap: 28px; align-items: center; min-width: 240px; justify-content: space-between;">
                   <span style="font-size: 12px; font-weight: 700; text-transform: uppercase;">Amount Paid</span>
                   <span style="font-size: 15px; font-weight: 900;">Rs. ${pAmount.toLocaleString()}</span>
                 </div>
               </div>
 
-              <!-- Note -->
-              <div style="margin-bottom: 18px;">
-                <div style="font-size: 11.5px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">Note / Remarks:</div>
-                <div style="font-size: 11px; color: #64748b; line-height: 1.5; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; width: 65%;">
-                  ${p.remarks ? p.remarks : 'Computer generated payment acknowledgement. Possession subject to full clearance of dues.'}
-                </div>
-              </div>
+             
             </div>
           </div>
 
           <!-- Bottom Footer Information & Signatures -->
-          <div style="padding: 0 34px 28px 34px; display: flex; justify-content: space-between; align-items: flex-end;">
+          <div style="padding: 0 34px 28px 34px; display: flex; justify-content: space-between; align-items: flex-end; box-sizing: border-box; width: 100%;">
             <div>
-              <div style="font-size: 11.5px; font-weight: 800; color: #0d47a1; margin-bottom: 4px; text-transform: uppercase;">Payment Information:</div>
-              <div style="font-size: 10.5px; color: #475569; line-height: 1.5;">
+              <div style="font-size: 11px; font-weight: 800; color: #525866; margin-bottom: 4px; text-transform: uppercase;">Payment Information:</div>
+              <div style="font-size: 10px; color: #475569; line-height: 1.5;">
                 <div><b>Payment Mode:</b> ${p.mode || 'Cash'} ${(p.reference && p.reference !== 'N/A') ? '(' + p.reference + ')' : ''}</div>
                 <div><b>Project:</b> ${compProject}</div>
                 <div><b>Official Email:</b> ${compEmail}</div>
@@ -12421,18 +12430,32 @@ loadLicenseSettings();
               </div>
             </div>
 
-            <div style="text-align: right;">
-              <h2 style="margin: 0; font-size: 24px; font-weight: 900; color: #0d47a1; font-family: 'Plus Jakarta Sans', sans-serif;">Thank You!</h2>
-              <div style="border-top: 1.5px dashed #0f172a; width: 160px; margin-top: 24px; text-align: center; padding-top: 4px; font-size: 10.5px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
-                Authorized Officer
+            <div style="text-align: center; width: 190px;">
+              <div style="height: 38px;"></div>
+              <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10.5px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
+                AUTHORIZED OFFICER
               </div>
+              <div style="font-size: 9px; color: #64748b; font-weight: 600;">(Accounts & Recovery)</div>
             </div>
           </div>
 
         </div>
       `;
 
-      generateFastPDF(pdfWrapper, `Invoice_${p.receiptNo || 'BH'}_Flat_${p.flatNo}.pdf`, 'portrait');
+      const opt = {
+        margin: [0, 0, 0, 0],
+        filename: `Invoice_${p.receiptNo || 'BH'}_Flat_${p.flatNo || 'Unit'}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2.2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
+      };
+
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(pdfWrapper).save();
+      } else {
+        alert('PDF library load nahi ho saki. Internet connection check karein.');
+      }
     }
 
     // 2. PURCHASE BILL (SLATE GREY #525866 - NO BLUE COLOR & 1-PAGE FIT)
@@ -12610,10 +12633,20 @@ loadLicenseSettings();
         </div>
       `;
 
-      generateFastPDF(pdfWrapper, `Purchase_Bill_${billNo}.pdf`, 'portrait');
+      const opt = {
+        margin: [0, 0, 0, 0],
+        filename: `Purchase_Bill_${billNo}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: 'css' }
+      };
+
+      if (typeof html2pdf !== 'undefined') html2pdf().set(opt).from(pdfWrapper).save();
+      else alert('PDF library load nahi ho saki.');
     }
 
-   // 3. ALLOTMENT DOSSIER / APPLICATION FORM (TERMS: BOLD FONT + INCREASED LENGTH & SIZE)
+   // 3. ALLOTMENT DOSSIER / APPLICATION FORM (NO OVERLAP: TERMS END SLIGHTLY ABOVE SIGNATURES)
     function downloadCustomerPDF(customerId) {
       const c = allCustomersData.find(item => item.id === customerId);
       if (!c) return;
@@ -12637,90 +12670,90 @@ loadLicenseSettings();
       const flatObj = allFlatsData.find(f => (f.id && f.id === c.flatId) || (f.flatNo && String(f.flatNo).trim() === String(c.flatNo).trim()));
       const flatCategory = c.category || flatObj?.category || '';
 
-      // --- TERMS & CONDITIONS (PART 1: CLAUSES 1 TO 6 FOR PAGE 1 - BOLD & DETAILED) ---
-      const termsPart1 = `<b>1.</b> The name of the Project is to be <b>"Bilal Heights"</b> which is being constructed by <b>AL-Bilal Builders & Developers</b> at Plot # SB-06, Survey 265 Anware Ibraheem, Near To Alfallah Police Station, Malir, Karachi.
-<b>2.</b> All installments must be paid on the <b>due dates</b> specified in the agreed payment schedule.
-<b>3.</b> <b>Physical possession</b> of the unit shall be handed over only after <b>100% of the total unit price</b>, all outstanding dues, documentation charges, and utility charges have been paid by <b>Allottee</b> in full and all required formalities have been completed.
-<b>4.</b> Transfer of the unit to any third party shall require prior approval and a <b>No Objection Certificate (NOC)</b> from management, full clearance of all outstanding dues, and payment of the prescribed <b>transfer fees</b>.
-<b>5.</b> The Apartment of the above project are offered for sale on ownership basis and shall be booked on <b>"First-come, First-served"</b> basis against <b>Cash only</b>. The Terms & Conditions, Application Form, Cost & Payment Schedule, Specifications, Undertakings and other approved documents etc. shall be signed by the applicant (allottee) which will form part of <b>Contract/Agreement for Allotment</b> of the said unit of the project.
-<b>6.</b> The <b>demand notice</b> of payment and all other correspondence will be dispatched by post on the address of the applicant given in the application form. The <b>Company</b> shall not be responsible for non-delivery of communication if the applicant does not notify change of address in advance.`;
+      // All 26 Clauses (Bold, Clear, Pure Black Text)
+      const all26Clauses = [
+        `<b>1.</b> The name of the Project is to be "${compProject}" which is being constructed by ${compName} at Plot # SB-06, Survey 265 Anware Ibraheem, Near To Alfalah Police Station, Malir, Karachi.`,
+        `<b>2.</b> All installments must be paid on the due dates specified in the agreed payment schedule.`,
+        `<b>3.</b> Physical possession of the unit shall be handed over only after 100% of the total unit price, all outstanding dues, documentation charges, and utility charges have been paid by Allottee in full and all required formalities have been completed.`,
+        `<b>4.</b> Transfer of the unit to any third party shall require prior approval and a No Objection Certificate (NOC) from management, full clearance of all outstanding dues, and payment of the prescribed transfer fees.`,
+        `<b>5.</b> The Apartment of the above project are offered for sale on ownership basis and shall be booked on "First-come, First-served" basis against Cash only. The Terms & Conditions, Application Form, Cost & Payment Schedule, Specifications, Undertakings and other approved documents etc. shall be signed by the applicant (allottee) which will form part of Contract/Agreement for Allotment of the said unit of the project.`,
+        `<b>6.</b> The demand notice of payment and all other correspondence will be dispatched by post on the address of the applicant given in the application form. The Company shall not be responsible for non-delivery of communication if the applicant does not notify change of address in advance.`,
+        `<b>7.</b> The possession and ownership of the Unit shall remain with the Company until full payment including service charges for utilities and documentation etc. are made by the applicant.`,
+        `<b>8.</b> The allottee shall not sell, transfer or assign his unit before 3 months after the start of work and without the prior written permission of the Company. The Company may allow such sale, transfer or assignment only upon payment of all outstanding dues from the allottee. The Company reserves the right to charge transfer fee for allowing such sale, transfer or assignment.`,
+        `<b>9.</b> The applicant shall make the payment of installments within the period specified in the demand notice. If the applicant fails to pay the dues within the period specified in the final notice, the allocation will be liable to cancellation as per clause (11) of this form.`,
+        `<b>10.</b> In case of failure, on the part of applicant, to make payments within the prescribed period or after 7 days of FINAL NOTICE, the allocation/allotment will stand cancelled, the amount deposited by the applicant shall be refunded after the completion of this project or resale of the particular Unit. An amount equal to 10% of the total cost of the Unit agreed will be deducted from the refundable amount.`,
+        `<b>11.</b> In case an applicant subsequently wishes to surrender his/her Unit or it stands cancelled on the basis of clause (11) above, the amount will be refunded after completion of this project and deduction of 10% of the total agreed price of the Unit will be made from the installment deposited by the applicant, being the service & establishment charges.`,
+        `<b>12.</b> The applicant will pay lease expenses, documentation charges, outer development charges and all other ancillary and miscellaneous expenses to the Company as determined by them for fulfillment of the formalities of various departments/agencies as and when asked by the Company within the prescribed period of time. The cost of Unit does not include ground rent, lease execution, registration charges and legal expenses, electric, water and gas meter connection charges and/or internal/external development charges. The applicant on demand shall pay such charges.`,
+        `<b>13.</b> The construction of project is expected to be completed within the given time subject to the condition of force majeure, strike, riots, war and other calamities, which are beyond the control of the Company. This also includes, change in fiscal policies of the government. In such condition the builder shall be at liberty to refine/interrupt the construction schedule.`,
+        `<b>14.</b> The maintenance of the building will be the responsibility of the Company. The allot-tee will be bound to pay the monthly maintenance charges To The Company. The Company reserves the right to hand over the maintenance to the union at its own direction.`,
+        `<b>15.</b> The Company will make every effort to obtain permanent electric and gas connection and meters in the name of individual allot-tee at the earliest by making timely payment of challans, estimates, connection charges etc. in connection with these services, however the Company accepts no responsibility if the supply of any of the above mentioned services is delayed.`,
+        `<b>16.</b> The applicant shall take over the physical possession of the Unit within 15 days from issuance of intimation letter by the Company after clearance of all the outstanding dues and charges. In case of any delay on the part of applicant the Company shall charge penalty for care taking of his/her Unit. In case of any of the losses or damages of his/her booked Unit or fixture and fittings therein, due to theft, malicious tactics, natural/climatic occurrences, antisocial activities, riots and forced/illegal occupancy etc. the resultant losses or damages will be made good by the applicant.`,
+        `<b>17.</b> The construction will be done according to the plan/specification, however, changes in Elevation / designing and/or the Unit can be made by the Company, if necessary.`,
+        `<b>18.</b> The applicant shall not carry out any addition or alterations involving structures of the building within the Unit allotted to him/her (the structure includes Columns, Slabs and Beams) shall not change the present elevation of the building or any part thereof under any circumstances. This restriction will continue even after the applicant takes the possession of the Unit.`,
+        `<b>19.</b> <b>(a)</b> To permit the representative of the Company to enter into the Unit for ascertaining the observance of the covenants or for laying, testing, or service mains, cables, pipes, drains, service and other items etc. the applicant shall take all precautions against the tampering of all such other services. <b>(b)</b> Not to make any partitions, alteration, addition or any holes, attachments or adhesion of any nature without the consent of the Company. <b>(c)</b> Covered area of Unit will include ancillary and services area wall, passages, corridors, staircase, and balcony etc. <b>(d)</b> No extra work will be carried out by the Company on the request of applicant under any circumstances during the construction/finishing of the project. <b>(e)</b> The applicant will not misuse the amenities provided by the Company nor will he cover/encroach the open area. <b>(f)</b> To use the Unit for the purpose as specified and approved by the Company.`,
+        `<b>20.</b> The Company shall have First lien, claim and charge on the Unit, its fixture, and fitting and contents therein, in respect of any amount liable to be paid by the applicant to the Company.`,
+        `<b>21.</b> I/We undertake to visit the office of the Company/Office of the Sub-Registrar as and when required for any signatures.`,
+        `<b>22.</b> The allotment on booking of all Units will be provisional until final payment is cleared.`,
+        `<b>23.</b> The use of exterior walls, front and common area is reserved by the Company for any commercial or other use at the discretion of the Company.`,
+        `<b>24.</b> All serial numbers and/or other identification numbers and marking given in the layout plans booking and/or allocation letter pertaining to Units are on ad hoc, temporary and tentative basis and the Company reserves the right to amend/change/or renumber the same if found necessary.`,
+        `<b>25.</b> The Unit/Apartment may Not be used for commercial activities and is only for residential purposes.`,
+        `<b>26.</b> I/We hereby declare that I/We have read the terms and conditions of Booking/Allocation in the project, printed in this application form and I/We accept the same. I/We further declare that I/We shall abide by the existing terms and conditions and those, which may be prescribed by company for the purchase of a apartment in this project further.`
+      ];
 
-      // --- TERMS & CONDITIONS (PART 2: CLAUSES 7 TO 26 FOR PAGE 2 - BOLD & FULL LENGTH) ---
-      const termsPart2 = `<b>7.</b> The <b>possession and ownership</b> of the Unit shall remain with the <b>Company</b> until full payment including service charges for utilities and documentation etc. are made by the applicant.
-<b>8.</b> The <b>allottee</b> shall not sell, transfer or assign his unit before <b>3 months</b> after the start of work and without the prior written permission of the <b>Company</b>. The Company may allow such sale, transfer or assignment only upon payment of all outstanding dues from the allottee. The Company reserves the right to charge <b>transfer fee</b> for allowing such sale, transfer or assignment.
-<b>9.</b> The applicant shall make the payment of installments within the period specified in the demand notice. If the applicant fails to pay the dues within the period specified in the final notice, the allocation will be liable to <b>cancellation</b> as per clause (11) of this form.
-<b>10.</b> In case of failure, on the part of applicant, to make payments within the prescribed period or after 7 days of <b>FINAL NOTICE</b>, the allocation/allotment will stand cancelled, the amount deposited by the applicant shall be refunded after the completion of this project or resale of the particular Unit. An amount equal to <b>10% of the total cost</b> of the Unit agreed will be deducted from the refundable amount.
-<b>11.</b> In case an applicant subsequently wishes to surrender his/her Unit or it stands cancelled on the basis of clause (11) above, the amount will be refunded after completion of this project and deduction of <b>10% of the total agreed price</b> of the Unit will be made from the installment deposited by the applicant, being the service & establishment charges.
-<b>12.</b> The applicant will pay <b>lease expenses, documentation charges</b>, outer development charges and all other ancillary and miscellaneous expenses to the <b>Company</b> as determined by them for fulfillment of the formalities of various departments/agencies as and when asked by the Company within the prescribed period of time. The cost of Unit does not include ground rent, lease execution, registration charges and legal expenses, electric, water and gas meter connection charges and/or internal/external development charges. The applicant on demand shall pay such charges.
-<b>13.</b> The construction of project is expected to be completed within the given time subject to the condition of force majeure, strike, riots, war and other calamities, which are beyond the control of the <b>Company</b>. This also includes, change in fiscal policies of the government. In such condition the builder shall be at liberty to refine/interrupt the construction schedule.
-<b>14.</b> The <b>maintenance</b> of the building will be the responsibility of the <b>Company</b>. The allot-tee will be bound to pay the <b>monthly maintenance charges</b> To The Company. The Company reserves the right to hand over the maintenance to the union at its own direction.
-<b>15.</b> The <b>Company</b> will make every effort to obtain permanent electric and gas connection and meters in the name of individual allot-tee at the earliest by making timely payment of challans, estimates, connection charges etc. in connection with these services, however the Company accepts no responsibility if the supply of any of the above mentioned services is delayed.
-<b>16.</b> The applicant shall take over the <b>physical possession</b> of the Unit within 15 days from issuance of intimation letter by the <b>Company</b> after clearance of all the outstanding dues and charges. In case of any delay on the part of applicant the Company shall charge penalty for care taking of his/her Unit. In case of any of the losses or damages of his/her booked Unit or fixture and fittings therein, due to theft, malicious tactics, natural/climatic occurrences, antisocial activities, riots and forced/illegal occupancy etc. the resultant losses or damages will be made good by the applicant.
-<b>17.</b> The construction will be done according to the plan/specification, however, changes in Elevation / designing and/or the Unit can be made by the <b>Company</b>, if necessary.
-<b>18.</b> The applicant shall not carry out any addition or alterations involving structures of the building within the Unit allotted to him/her (the structure includes Columns, Slabs and Beams) shall not change the present elevation of the building or any part thereof under any circumstances. This restriction will continue even after the applicant takes the <b>possession</b> of the Unit.
-<b>19.</b> (a) To permit the representative of the <b>Company</b> to enter into the Unit for ascertaining the observance of the covenants or for laying, testing, or service mains, cables, pipes, drains, service and other items etc. the applicant shall take all precautions against the tampering of all such other services.
-(b) Not to make any partitions, alteration, addition or any holes, attachments or adhesion of any nature without the consent of the <b>Company</b>.
-(c) Covered area of Unit will include ancillary and services area wall, passages, corridors, staircase, and balcony etc.
-(d) No extra work will be carried out by the <b>Company</b> on the request of applicant under any circumstances during the construction/finishing of the project.
-(e) The applicant will not misuse the amenities provided by the <b>Company</b> nor will he cover/encroach the open area.
-(f) To use the Unit for the purpose as specified and approved by the <b>Company</b>.
-<b>20.</b> The <b>Company</b> shall have <b>First lien, claim and charge</b> on the Unit, its fixture, and fitting and contents therein, in respect of any amount liable to be paid by the applicant to the Company.
-<b>21.</b> I/We undertake to visit the office of the <b>Company</b>/Office of the Sub-Registrar as and when required for any signatures.
-<b>22.</b> The allotment on booking of all Units will be <b>provisional</b> until final payment is cleared.
-<b>23.</b> The use of exterior walls, front and common area is reserved by the <b>Company</b> for any commercial or other use at the discretion of the Company.
-<b>24.</b> All serial numbers and/or other identification numbers and marking given in the layout plans booking and/or allocation letter pertaining to Units are on ad hoc, temporary and tentative basis and the <b>Company</b> reserves the right to amend/change/or renumber the same if found necessary.
-<b>25.</b> The Unit/Apartment may Not be used for commercial activities and is <b>only for residential purposes</b>.
-<b>26.</b> I/We hereby declare that I/We have read the terms and conditions of Booking/Allocation in the project, printed in this application form and I/We accept the same. I/We further declare that I/We shall abide by the existing terms and conditions and those, which may be prescribed by <b>company</b> for the purchase of a apartment in this project further.`;
+      // Helper: Render all 26 Clauses (Bold, Clear, Calculated Spacing to stop right above signatures)
+      const page2TermsHtml = all26Clauses.map(clause => `
+        <div style="margin-bottom: 2.5px; line-height: 1.33; color: #000000; font-size: 9.5px; font-weight: 700; text-align: justify;">
+          ${clause}
+        </div>
+      `).join('');
 
       let ownersDetailsHtml = '';
       if (isJoint) {
         ownersDetailsHtml = `
-          <div style="display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; width: 100%; box-sizing: border-box;">
+          <div style="display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; width: 100%; box-sizing: border-box;">
             <!-- Owner 1 Column -->
-            <div style="width: 49%; background: #f8fafc; border: 1.5px solid ${theme.secondary || '#bfdbfe'}; border-radius: 8px; padding: 7px 9px; box-sizing: border-box;">
-              <div style="display: flex; gap: 9px; align-items: flex-start;">
+            <div style="width: 49%; background: #f8fafc; border: 1.5px solid ${theme.secondary || '#bfdbfe'}; border-radius: 8px; padding: 8px 10px; box-sizing: border-box;">
+              <div style="display: flex; gap: 10px; align-items: flex-start;">
                 <div style="display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;">
-                  <div style="width: 46px; height: 52px; border-radius: 6px; border: 1.5px solid ${theme.primary}; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o1.photo ? `<img src="${o1.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:8px; color:#94a3b8; font-weight:800;">PHOTO</div>`}
+                  <div style="width: 50px; height: 54px; border-radius: 6px; border: 1.5px solid ${theme.primary}; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
+                    ${o1.photo ? `<img src="${o1.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:8px; color:#94a3b8; font-weight:700;">PHOTO</div>`}
                   </div>
-                  <div style="width: 46px; height: 44px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
+                  <div style="width: 50px; height: 44px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
                     ${o1.thumb ? `<img src="${o1.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:20px; color:#94a3b8;"></i>`}
                   </div>
                 </div>
                 <div style="flex: 1; min-width: 0; word-break: break-word;">
-                  <div style="font-size: 8.5px; font-weight: 800; color: ${theme.primary}; text-transform: uppercase;"><b>APPLICANT 1 (PARTNER 1):</b></div>
-                  <div style="font-size: 11px; font-weight: 900; color: #0f172a; text-transform: uppercase; margin-top: 1px;"><b>${o1.name || 'Allottee Name'}</b></div>
-                  <div style="font-size: 9px; color: #0f172a; font-weight: 700;">S/O: <b>${o1.fatherHusband || '-'}</b></div>
-                  <div style="font-size: 9px; color: #0f172a; font-weight: 700;">CNIC: <b>${o1.cnic || '-'}</b></div>
-                  <div style="font-size: 9px; color: #0f172a; font-weight: 700;">Phone: <b>${o1.mobile || '-'}</b></div>
-                  <div style="font-size: 8.5px; color: #334155; font-weight: 600; line-height: 1.2;">Address: ${o1.address || '-'}</div>
-                  <div style="font-size: 8px; color: #0f172a; margin-top: 3px; background: #ffffff; padding: 2px 5px; border-radius: 4px; border: 1.5px solid #cbd5e1;">
-                    <b>Next of Kin:</b> <b>${o1.nominee?.name && o1.nominee.name !== 'N/A' ? `${o1.nominee.name} (${o1.nominee.relation || 'Nominee'}) - CNIC: ${o1.nominee.cnic || '-'}` : 'N/A'}</b>
+                  <div style="font-size: 9px; font-weight: 800; color: ${theme.primary}; text-transform: uppercase;">OWNER 1 (PARTNER 1):</div>
+                  <div style="font-size: 11.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-top: 1px;">${o1.name || 'Allottee Name'}</div>
+                  <div style="font-size: 9.5px; color: #334155; font-weight: 600;">S/O: <b>${o1.fatherHusband || '-'}</b></div>
+                  <div style="font-size: 9.5px; color: #334155; font-weight: 600;">CNIC: <b>${o1.cnic || '-'}</b> | Ph: <b>${o1.mobile || '-'}</b></div>
+                  <div style="font-size: 9px; color: #64748b; line-height: 1.25;">Address: ${o1.address || '-'}</div>
+                  <div style="font-size: 8.5px; color: #0f172a; margin-top: 3px; background: #ffffff; padding: 2px 5px; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: 600;">
+                    <b>Next of Kin:</b> ${o1.nominee?.name && o1.nominee.name !== 'N/A' ? `${o1.nominee.name} (${o1.nominee.relation || 'Nominee'}) - CNIC: ${o1.nominee.cnic || '-'}` : 'N/A'}
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- Owner 2 Column -->
-            <div style="width: 49%; background: #f8fafc; border: 1.5px solid ${theme.secondary || '#bae6fd'}; border-radius: 8px; padding: 7px 9px; box-sizing: border-box;">
-              <div style="display: flex; gap: 9px; align-items: flex-start;">
+            <div style="width: 49%; background: #f8fafc; border: 1.5px solid ${theme.secondary || '#bae6fd'}; border-radius: 8px; padding: 8px 10px; box-sizing: border-box;">
+              <div style="display: flex; gap: 10px; align-items: flex-start;">
                 <div style="display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;">
-                  <div style="width: 46px; height: 52px; border-radius: 6px; border: 1.5px solid ${theme.primary}; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o2.photo ? `<img src="${o2.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:8px; color:#94a3b8; font-weight:800;">PHOTO</div>`}
+                  <div style="width: 50px; height: 54px; border-radius: 6px; border: 1.5px solid ${theme.primary}; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
+                    ${o2.photo ? `<img src="${o2.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:8px; color:#94a3b8; font-weight:700;">PHOTO</div>`}
                   </div>
-                  <div style="width: 46px; height: 44px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
+                  <div style="width: 50px; height: 44px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
                     ${o2.thumb ? `<img src="${o2.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:20px; color:#94a3b8;"></i>`}
                   </div>
                 </div>
                 <div style="flex: 1; min-width: 0; word-break: break-word;">
-                  <div style="font-size: 8.5px; font-weight: 800; color: ${theme.primary}; text-transform: uppercase;"><b>APPLICANT 2 (PARTNER 2):</b></div>
-                  <div style="font-size: 11px; font-weight: 900; color: #0f172a; text-transform: uppercase; margin-top: 1px;"><b>${o2.name || 'Partner Name'}</b></div>
-                  <div style="font-size: 9px; color: #0f172a; font-weight: 700;">S/O: <b>${o2.fatherHusband || '-'}</b></div>
-                  <div style="font-size: 9px; color: #0f172a; font-weight: 700;">CNIC: <b>${o2.cnic || '-'}</b></div>
-                  <div style="font-size: 9px; color: #0f172a; font-weight: 700;">Phone: <b>${o2.mobile || '-'}</b></div>
-                  <div style="font-size: 8.5px; color: #334155; font-weight: 600; line-height: 1.2;">Address: ${o2.address || o1.address || '-'}</div>
-                  <div style="font-size: 8px; color: #0f172a; margin-top: 3px; background: #ffffff; padding: 2px 5px; border-radius: 4px; border: 1.5px solid #cbd5e1;">
-                    <b>Next of Kin:</b> <b>${o2.nominee?.name && o2.nominee.name !== 'N/A' ? `${o2.nominee.name} (${o2.nominee.relation || 'Nominee'}) - CNIC: ${o2.nominee.cnic || '-'}` : 'N/A'}</b>
+                  <div style="font-size: 9px; font-weight: 800; color: ${theme.primary}; text-transform: uppercase;">OWNER 2 (PARTNER 2):</div>
+                  <div style="font-size: 11.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-top: 1px;">${o2.name || 'Partner Name'}</div>
+                  <div style="font-size: 9.5px; color: #334155; font-weight: 600;">S/O: <b>${o2.fatherHusband || '-'}</b></div>
+                  <div style="font-size: 9.5px; color: #334155; font-weight: 600;">CNIC: <b>${o2.cnic || '-'}</b> | Ph: <b>${o2.mobile || '-'}</b></div>
+                  <div style="font-size: 9px; color: #64748b; line-height: 1.25;">Address: ${o2.address || o1.address || '-'}</div>
+                  <div style="font-size: 8.5px; color: #0f172a; margin-top: 3px; background: #ffffff; padding: 2px 5px; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: 600;">
+                    <b>Next of Kin:</b> ${o2.nominee?.name && o2.nominee.name !== 'N/A' ? `${o2.nominee.name} (${o2.nominee.relation || 'Nominee'}) - CNIC: ${o2.nominee.cnic || '-'}` : 'N/A'}
                   </div>
                 </div>
               </div>
@@ -12729,102 +12762,107 @@ loadLicenseSettings();
         `;
       } else {
         ownersDetailsHtml = `
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; width: 100%; box-sizing: border-box;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; width: 100%; box-sizing: border-box;">
             <div style="width: 58%; box-sizing: border-box;">
-              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
                 <div style="text-align: center; flex-shrink: 0;">
-                  <div style="width: 56px; height: 62px; border-radius: 6px; border: 1.5px solid ${theme.primary}; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o1.photo ? `<img src="${o1.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:8px; color:#94a3b8; font-weight:800;">PHOTO</div>`}
+                  <div style="width: 60px; height: 66px; border-radius: 6px; border: 1.5px solid ${theme.primary}; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
+                    ${o1.photo ? `<img src="${o1.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:9px; color:#94a3b8; font-weight:700;">PHOTO</div>`}
                   </div>
-                  <small style="font-size: 7.5px; font-weight: 800; color: #475569; display: block; margin-top: 1px;"><b>Allottee Photo</b></small>
+                  <small style="font-size: 8px; font-weight: 700; color: #475569; display: block; margin-top: 2px;">Allottee Photo</small>
                 </div>
                 <div style="text-align: center; flex-shrink: 0;">
-                  <div style="width: 56px; height: 62px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o1.thumb ? `<img src="${o1.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:24px; color:#94a3b8;"></i>`}
+                  <div style="width: 60px; height: 66px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
+                    ${o1.thumb ? `<img src="${o1.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:26px; color:#94a3b8;"></i>`}
                   </div>
-                  <small style="font-size: 7.5px; font-weight: 800; color: #166534; display: block; margin-top: 1px;"><b>Verified Thumb</b></small>
+                  <small style="font-size: 8px; font-weight: 700; color: #166534; display: block; margin-top: 2px;">Verified Thumb</small>
                 </div>
               </div>
               <div style="word-break: break-word;">
-                <div style="font-size: 9.5px; font-weight: 900; color: #0f172a; margin-bottom: 1px; text-transform: uppercase; border-bottom: 1.5px solid ${theme.primary}; display: inline-block; padding-bottom: 1px;"><b>ALLOTTEE INFORMATION:</b></div>
-                <div style="font-size: 12.5px; font-weight: 900; color: #0f172a; text-transform: uppercase; margin-top: 1px;"><b>${o1.name || 'Allottee Name'}</b></div>
-                <div style="font-size: 9.5px; color: #0f172a; font-weight: 700; margin-top: 1px;">S/O, W/O: <b>${o1.fatherHusband || '-'}</b></div>
-                <div style="font-size: 9.5px; color: #0f172a; font-weight: 700;">CNIC: <b>${o1.cnic || '-'}</b> | Phone: <b>${o1.mobile || '-'}</b></div>
-                <div style="font-size: 9px; color: #334155; font-weight: 600; margin-top: 1px; line-height: 1.25;">Address: <b>${o1.address || '-'}</b></div>
+                <div style="font-size: 10px; font-weight: 800; color: #0f172a; margin-bottom: 1px; text-transform: uppercase; border-bottom: 1.5px solid ${theme.primary}; display: inline-block; padding-bottom: 1px;">ALLOTTEE INFORMATION:</div>
+                <div style="font-size: 13.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-top: 2px;">${o1.name || 'Allottee Name'}</div>
+                <div style="font-size: 10px; color: #334155; font-weight: 600; margin-top: 1px;">S/O, W/O: <b>${o1.fatherHusband || '-'}</b></div>
+                <div style="font-size: 10px; color: #334155; font-weight: 600;">CNIC: <b>${o1.cnic || '-'}</b> | Phone: <b>${o1.mobile || '-'}</b></div>
+                <div style="font-size: 9.5px; color: #64748b; margin-top: 1px; line-height: 1.25;">Address: ${o1.address || '-'}</div>
                 
-                <div style="font-size: 9px; color: #0f172a; margin-top: 3px; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid ${theme.primary}; padding: 3px 8px; border-radius: 4px;">
-                  <b>Next of Kin (Nominee):</b> <b>${o1.nominee?.name && o1.nominee.name !== 'N/A' ? `${o1.nominee.name} ${o1.nominee.relation && o1.nominee.relation !== 'N/A' ? `(${o1.nominee.relation})` : ''} - CNIC: ${o1.nominee.cnic || 'N/A'}` : 'N/A'}</b>
+                <div style="font-size: 10px; color: #0f172a; margin-top: 3px; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid ${theme.primary}; padding: 3px 8px; border-radius: 4px; font-weight: 600;">
+                  <b>Next of Kin (Nominee):</b> ${o1.nominee?.name && o1.nominee.name !== 'N/A' ? `${o1.nominee.name} ${o1.nominee.relation && o1.nominee.relation !== 'N/A' ? `(${o1.nominee.relation})` : ''} - CNIC: ${o1.nominee.cnic || 'N/A'}` : 'N/A'}
                 </div>
 
-                <div style="font-size: 9px; color: ${theme.primary}; font-weight: 800; margin-top: 2px;">Ownership: <b>${c.ownershipType || 'Single Owner'}</b></div>
+                <div style="font-size: 9.5px; color: ${theme.primary}; font-weight: 700; margin-top: 3px;">Ownership: ${c.ownershipType || 'Single Owner'}</div>
               </div>
             </div>
             <div style="width: 40%; text-align: right; box-sizing: border-box; word-break: break-word;">
-              <div style="font-size: 9.5px; font-weight: 900; color: #0f172a; margin-bottom: 1px; text-transform: uppercase; border-bottom: 1.5px solid ${theme.primary}; display: inline-block; padding-bottom: 1px;"><b>PROJECT AUTHORITY:</b></div>
-              <div style="font-size: 12.5px; font-weight: 900; color: ${theme.primary}; margin-top: 1px;"><b>${compProject}</b></div>
-              <div style="font-size: 9.5px; color: #334155; font-weight: 700; margin-top: 1px; line-height: 1.3;"><b>${compAddress}</b></div>
-              <div style="font-size: 9.5px; color: #334155; font-weight: 700; margin-top: 1px;">Tel: <b>${compPhone}</b></div>
-              <div style="margin-top: 8px; font-size: 10px; font-weight: 800; color: #0f172a;">
-                Date: <span style="font-weight: 800; color: #0f172a;"><b>${todayDate}</b></span>
+              <div style="font-size: 10px; font-weight: 800; color: #0f172a; margin-bottom: 1px; text-transform: uppercase; border-bottom: 1.5px solid ${theme.primary}; display: inline-block; padding-bottom: 1px;">PROJECT AUTHORITY:</div>
+              <div style="font-size: 13.5px; font-weight: 800; color: ${theme.primary}; margin-top: 2px;">${compProject}</div>
+              <div style="font-size: 10px; color: #475569; margin-top: 2px; line-height: 1.3;">${compAddress}</div>
+              <div style="font-size: 10px; color: #475569; margin-top: 1px;">Tel: ${compPhone}</div>
+              <div style="margin-top: 8px; font-size: 10.5px; font-weight: 700; color: #0f172a;">
+                Date: <span style="font-weight: 600; color: #475569;">${todayDate}</span>
               </div>
             </div>
           </div>
         `;
       }
 
-      // PAGE 1 SIGNATURE: Right aligned
+      // Page 1 Bottom: Customer Signature
       let page1SignaturesHtml = '';
       if (isJoint) {
         page1SignaturesHtml = `
-          <div style="padding: 0 24px 14px 24px; display: flex; justify-content: flex-end; gap: 30px; align-items: flex-end; width: 100%; box-sizing: border-box;">
-            <div style="text-align: center; width: 170px;">
-              <div style="height: 26px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 3px; font-size: 10px; font-weight: 900; color: #0f172a; text-transform: uppercase;"><b>APPLICANT 1 SIGNATURE</b></div>
-              <div style="font-size: 8px; color: #475569; font-weight: 700;">(${o1.name || 'Partner 1'})</div>
+          <div style="padding: 0 24px 20px 24px; display: flex; justify-content: flex-end; gap: 30px; align-items: flex-end; width: 100%; box-sizing: border-box;">
+            <div style="text-align: center; width: 160px;">
+              <div style="height: 30px;"></div>
+              <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10px; font-weight: 800; color: #0f172a; text-transform: uppercase;">OWNER 1 SIGNATURE</div>
+              <div style="font-size: 8.5px; color: #64748b;">(${o1.name || 'Partner 1'})</div>
             </div>
-            <div style="text-align: center; width: 170px;">
-              <div style="height: 26px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 3px; font-size: 10px; font-weight: 900; color: #0f172a; text-transform: uppercase;"><b>APPLICANT 2 SIGNATURE</b></div>
-              <div style="font-size: 8px; color: #475569; font-weight: 700;">(${o2.name || 'Partner 2'})</div>
+            <div style="text-align: center; width: 160px;">
+              <div style="height: 30px;"></div>
+              <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10px; font-weight: 800; color: #0f172a; text-transform: uppercase;">OWNER 2 SIGNATURE</div>
+              <div style="font-size: 8.5px; color: #64748b;">(${o2.name || 'Partner 2'})</div>
             </div>
           </div>
         `;
       } else {
         page1SignaturesHtml = `
-          <div style="padding: 0 24px 14px 24px; display: flex; justify-content: flex-end; align-items: flex-end; width: 100%; box-sizing: border-box;">
+          <div style="padding: 0 24px 20px 24px; display: flex; justify-content: flex-end; align-items: flex-end; width: 100%; box-sizing: border-box;">
             <div style="text-align: center; width: 220px;">
-              <div style="height: 28px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10.5px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
-                <b>APPLICANT SIGNATURE</b>
+              <div style="height: 30px;"></div>
+              <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
+                CUSTOMER SIGNATURE
               </div>
             </div>
           </div>
         `;
       }
 
-      // PAGE 2 SIGNATURES: 3 Signatures
+      // Page 2 Bottom: Three Signatures (Clean, directly below terms with 10px gap)
       const page2TermsSignaturesHtml = `
-        <div style="padding: 0 24px 18px 24px; display: flex; justify-content: space-between; align-items: flex-end; width: 100%; box-sizing: border-box;">
-          <div style="text-align: center; width: 190px;">
-            <div style="height: 30px;"></div>
-            <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10.5px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
-              <b>BOOKED BY</b>
+        <div style="padding: 6px 24px 18px 24px; display: flex; justify-content: space-between; align-items: flex-end; width: 100%; box-sizing: border-box; flex-shrink: 0;">
+          
+          <!-- 1. Booked By -->
+          <div style="text-align: center; width: 180px;">
+            <div style="height: 20px;"></div>
+            <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
+              BOOKED BY
             </div>
           </div>
 
-          <div style="text-align: center; width: 230px;">
-            <div style="height: 30px;"></div>
-            <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10.5px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
-              <b>SIGNATURE OF APPLICANT</b>
+          <!-- 2. Signature of Applicant -->
+          <div style="text-align: center; width: 220px;">
+            <div style="height: 20px;"></div>
+            <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
+              SIGNATURE OF APPLICANT
             </div>
           </div>
 
-          <div style="text-align: center; width: 190px;">
-            <div style="height: 30px;"></div>
-            <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10.5px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
-              <b>AUTHORIZED SIGNATURE</b>
+          <!-- 3. Authorized Signature -->
+          <div style="text-align: center; width: 180px;">
+            <div style="height: 20px;"></div>
+            <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
+              AUTHORIZED SIGNATURE
             </div>
           </div>
+
         </div>
       `;
 
@@ -12839,66 +12877,66 @@ loadLicenseSettings();
       pdfWrapper.style.boxSizing = 'border-box';
 
       // ========================================================
-      // PAGE 1: APPLICATION FORM (TERMS 1 TO 6: BOLD FONT + INCREASED LENGTH)
+      // PAGE 1: APPLICATION FORM
       // ========================================================
       let htmlContent = `
         <div style="background:#ffffff; width:210mm; min-height:295mm; max-height:295mm; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; overflow:hidden; position:relative; margin:0 auto; padding:0; page-break-after: always;">
           <div>
-            <!-- Top Solid Header (Page 1 Only) -->
-            <div style="background: ${theme.headerBg || '#525866'}; min-height: 110px; padding: 10px 24px 14px 24px; border-bottom-left-radius: 50% 18px; border-bottom-right-radius: 50% 18px; display: flex; justify-content: space-between; align-items: center; color: #ffffff; box-sizing: border-box; width: 100%; position: relative;">
+            <!-- Top Header Banner -->
+            <div style="background: ${theme.headerBg || '#525866'}; min-height: 105px; padding: 10px 24px 16px 24px; border-bottom-left-radius: 50% 18px; border-bottom-right-radius: 50% 18px; display: flex; justify-content: space-between; align-items: center; color: #ffffff; box-sizing: border-box; width: 100%; position: relative;">
               <div style="display: flex; align-items: center; gap: 16px; min-width: 0;">
                 ${compLogo ? `
-                  <div style="height: 90px; max-width: 160px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <img src="${compLogo}" style="height: ${comp.logoSize || 90}px; max-height: 90px; max-width: 160px; object-fit: contain; transform: translate(${comp.logoX || 0}px, ${comp.logoY || 0}px);" alt="Logo" />
+                  <div style="height: 85px; max-width: 160px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <img src="${compLogo}" style="height: ${comp.logoSize || 85}px; max-height: 85px; max-width: 160px; object-fit: contain; transform: translate(${comp.logoX || 0}px, ${comp.logoY || 0}px);" alt="Logo" />
                   </div>
                 ` : ''}
                 <div style="min-width: 0;">
-                  <h1 style="margin: 0; font-size: 22px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #ffffff;"><b>${compProject}</b></h1>
-                  <div style="font-size: 9.5px; color: ${theme.secondary || '#e2e8f0'}; font-weight: 800; letter-spacing: 0.8px; margin-top: 3px;">
-                    <b>OFFICIAL PROJECT REGISTRATION DOCUMENTS</b>
+                  <h1 style="margin: 0; font-size: 21px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #ffffff;">${compProject}</h1>
+                  <div style="font-size: 9.5px; color: ${theme.secondary || '#e2e8f0'}; font-weight: 800; letter-spacing: 0.8px; margin-top: 2px;">
+                    OFFICIAL PROJECT REGISTRATION DOCUMENTS
                   </div>
                 </div>
               </div>
               <div style="text-align: right; flex-shrink: 0;">
-                <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.8px; background: rgba(255,255,255,0.15); padding: 5px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); color: #ffffff;">
-                  <b>REF: ${bookingId}</b>
+                <div style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; background: rgba(255,255,255,0.15); padding: 5px 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); color: #ffffff;">
+                  REF: ${bookingId}
                 </div>
               </div>
             </div>
 
             <!-- Body Content -->
-            <div style="padding: 4px 24px 2px 24px; box-sizing: border-box; width: 100%;">
+            <div style="padding: 6px 24px 4px 24px; box-sizing: border-box; width: 100%;">
               
-              <!-- Center Application Form Title (Header Background Color & White Text) -->
+              <!-- Center Application Form Title -->
               <div style="text-align: center; margin: 6px 0 6px 0;">
-                <span style="display: inline-block; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: #ffffff; background: ${theme.headerBg || '#525866'}; border: 1.5px solid ${theme.headerBg || '#525866'}; padding: 4px 25px; border-radius: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
-                  <b>Application Form</b>
+                <span style="display: inline-block; font-size: 13px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: ${theme.primary}; background: ${theme.secondaryLight || '#eff6ff'}; border: 1.5px solid ${theme.secondary || '#bfdbfe'}; padding: 4px 22px; border-radius: 20px;">
+                  Application Form
                 </span>
               </div>
 
               ${isJoint ? `
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 8px; width: 100%; box-sizing: border-box;">
-                  <div style="font-size: 10px; color: #334155; font-weight: 700;">
-                    Project: <b style="color:${theme.primary};">${compProject}</b> | Head Office: <b>${compAddress}</b> | Tel: <b>${compPhone}</b>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 6px; width: 100%; box-sizing: border-box;">
+                  <div style="font-size: 10px; color: #334155; font-weight: 600;">
+                    Project: <b style="color:${theme.primary};">${compProject}</b> | Head Office: ${compAddress} | Tel: <b>${compPhone}</b>
                   </div>
-                  <div style="font-size: 10px; font-weight: 800; color: #0f172a;">
-                    Date: <span style="font-weight: 800; color: #0f172a;"><b>${todayDate}</b></span>
+                  <div style="font-size: 10px; font-weight: 700; color: #0f172a;">
+                    Date: <span style="font-weight: 600; color: #475569;">${todayDate}</span>
                   </div>
                 </div>
               ` : ''}
 
               ${ownersDetailsHtml}
 
-              <!-- Property Allocation Strip -->
-              <div style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-left: 5px solid ${theme.primary}; border-radius: 7px; padding: 5px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box;">
-                <div style="font-size: 10px; color: #0f172a; min-width: 0; line-height: 1.4;">
-                  <b>PROJECT:</b> <span style="font-weight: 900; color: ${theme.primary};"><b>${compProject}</b></span> &nbsp;|&nbsp;
-                  <b>FLAT NO:</b> <span style="font-weight: 900; color: ${theme.primary}; font-size: 11.5px;"><b>${c.flatNo || '-'}</b></span> &nbsp;|&nbsp;
-                  <b>FLOOR:</b> <span style="font-weight: 900; color: #0f172a;"><b>${c.floor || '-'}</b></span> &nbsp;|&nbsp;
-                  <b>UNIT SIZE:</b> <span style="font-weight: 900; color: #0d47a1;"><b>${flatCategory ? flatCategory + ' - ' : ''}${c.size ? c.size + (String(c.size).includes('Sq') ? '' : ' Sq. Ft') : '-'}</b></span>
+              <!-- Property Allocation Strip (Shifted Down with Margin) -->
+              <div style="margin-top: 18px; margin-bottom: 10px; background: #eff6ff; border: 1.5px solid #bfdbfe; border-left: 5px solid ${theme.primary}; border-radius: 8px; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box;">
+                <div style="font-size: 10.5px; color: #0f172a; min-width: 0; line-height: 1.4; font-weight: 600;">
+                  <b>PROJECT:</b> <span style="font-weight: 800; color: ${theme.primary};">${compProject}</span> &nbsp;|&nbsp;
+                  <b>FLAT NO:</b> <span style="font-weight: 900; color: ${theme.primary}; font-size: 12px;">${c.flatNo || '-'}</span> &nbsp;|&nbsp;
+                  <b>FLOOR:</b> <span style="font-weight: 700; color: #0f172a;">${c.floor || '-'}</span> &nbsp;|&nbsp;
+                  <b>UNIT SIZE:</b> <span style="font-weight: 800; color: #0d47a1;">${flatCategory ? flatCategory + ' - ' : ''}${c.size ? c.size + (String(c.size).includes('Sq') ? '' : ' Sq. Ft') : '-'}</span>
                 </div>
-                <div style="font-size: 10px; color: #0f172a; flex-shrink: 0;">
-                  <b>TOTAL AGREED PRICE:</b> <span style="font-weight: 900; color: ${theme.primary}; font-size: 12px;"><b>Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</b></span>
+                <div style="font-size: 10.5px; color: #0f172a; flex-shrink: 0;">
+                  <b>TOTAL AGREED PRICE:</b> <span style="font-weight: 900; color: ${theme.primary}; font-size: 12.5px;">Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</span>
                 </div>
               </div>
 
@@ -12911,22 +12949,22 @@ loadLicenseSettings();
                     const qPerQuarter = Math.round(qTotal / 8);
 
                     return `
-                      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 3px; font-size: 9px; box-sizing: border-box;">
+                      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 4px; font-size: 9.5px; box-sizing: border-box;">
                         <thead>
                           <tr style="background: ${theme.primary}; color: #ffffff;">
-                            <th style="padding: 4px 6px; text-align: left; width: 50%; border: 1px solid ${theme.primary};"><b>Plan 2: Stage / Milestone Description</b></th>
-                            <th style="padding: 4px 6px; text-align: center; width: 14%; border: 1px solid ${theme.primary};"><b>Ratio %</b></th>
-                            <th style="padding: 4px 6px; text-align: right; width: 36%; border: 1px solid ${theme.primary};"><b>Amount (Rs.)</b></th>
+                            <th style="padding: 4px 8px; text-align: left; width: 50%; border: 1px solid ${theme.primary};">Plan 2: Stage / Milestone Description</th>
+                            <th style="padding: 4px 8px; text-align: center; width: 14%; border: 1px solid ${theme.primary};">Ratio %</th>
+                            <th style="padding: 4px 8px; text-align: right; width: 36%; border: 1px solid ${theme.primary};">Amount (Rs.)</th>
                           </tr>
                         </thead>
                         <tbody>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; font-weight: 800; border: 1px solid #e2e8f0;"><b>1. Booking Payment</b></td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 900;"><b>10 %</b></td><td style="text-align: right; font-weight: 900; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.downPayment || 0).toLocaleString()}</b></td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; font-weight: 800; border: 1px solid #e2e8f0;"><b>2. Allocation Payment</b></td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 900;"><b>5 %</b></td><td style="text-align: right; font-weight: 900; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.allocation || 0).toLocaleString()}</b></td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; font-weight: 800; border: 1px solid #e2e8f0;"><b>3. Confirmation Payment</b></td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 900;"><b>5 %</b></td><td style="text-align: right; font-weight: 900; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.confirmation || 0).toLocaleString()}</b></td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0; background: #f0fdf4;"><td style="padding: 3px 6px; color:#166534; font-weight: 900; border: 1px solid #e2e8f0;"><b>4. 24 Months Installments (Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()}/Mo)</b></td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 900; color: #166534;"><b>40 %</b></td><td style="text-align: right; font-weight: 900; color:#166534; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.installmentsPool || 0).toLocaleString()}</b></td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0; background: #f0f9ff;"><td style="padding: 3px 6px; color:#0369a1; font-weight: 900; border: 1px solid #e2e8f0;"><b>5. Quarterly Installments (Rs. ${qPerQuarter.toLocaleString()}/Quarter)</b></td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 900; color:#0369a1;"><b>10 %</b></td><td style="text-align: right; font-weight: 900; color:#0369a1; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.quarterly || 0).toLocaleString()}</b></td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; font-weight: 800; border: 1px solid #e2e8f0;"><b>6. On Finishing</b></td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 900;"><b>15 %</b></td><td style="text-align: right; font-weight: 900; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.finishing || 0).toLocaleString()}</b></td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; font-weight: 800; border: 1px solid #e2e8f0;"><b>7. On Possession</b></td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 900;"><b>15 %</b></td><td style="text-align: right; font-weight: 900; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.possession || 0).toLocaleString()}</b></td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; font-weight: 700; border: 1px solid #e2e8f0;">1. Booking Payment</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">10 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.downPayment || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">2. Allocation Payment</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">5 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.allocation || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">3. Confirmation Payment</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">5 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.confirmation || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0; background: #f0fdf4;"><td style="padding: 3px 8px; color:#166534; font-weight: 700; border: 1px solid #e2e8f0;">4. 24 Months Installments (Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()}/Mo)</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 800; color: #166534;">40 %</td><td style="text-align: right; font-weight: 800; color:#166534; border: 1px solid #e2e8f0;">Rs. ${Number(fin.installmentsPool || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0; background: #f0f9ff;"><td style="padding: 3px 8px; color:#0369a1; font-weight: 700; border: 1px solid #e2e8f0;">5. Quarterly Installments (Rs. ${qPerQuarter.toLocaleString()}/Quarter)</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 800; color:#0369a1;">10 %</td><td style="text-align: right; font-weight: 800; color:#0369a1; border: 1px solid #e2e8f0;">Rs. ${Number(fin.quarterly || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">6. On Finishing</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">15 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.finishing || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">7. On Possession</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">15 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.possession || 0).toLocaleString()}</td></tr>
                         </tbody>
                       </table>
                     `;
@@ -12940,49 +12978,58 @@ loadLicenseSettings();
                     const perSlabRate = Math.round(slabTotal / 7);
 
                     return `
-                      <div style="margin-bottom: 3px; width: 100%; box-sizing: border-box;">
-                        <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8.5px; box-sizing: border-box;">
+                      <div style="width: 100%; box-sizing: border-box; margin-bottom: 4px;">
+                        <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9px; box-sizing: border-box;">
                           <thead>
                             <tr style="background: ${theme.primary}; color: #ffffff;">
-                              <th style="padding: 3.5px 5px; text-align: left; width: 33%; border: 1px solid ${theme.primary};"><b>Plan 3: Construction Stage (1-9)</b></th>
-                              <th style="padding: 3.5px 5px; text-align: right; width: 17%; border: 1px solid ${theme.primary};"><b>Amount (Rs.)</b></th>
-                              <th style="padding: 3.5px 5px; text-align: left; width: 33%; border: 1px solid ${theme.primary};"><b>Construction Stage (10-18)</b></th>
-                              <th style="padding: 3.5px 5px; text-align: right; width: 17%; border: 1px solid ${theme.primary};"><b>Amount (Rs.)</b></th>
+                              <th style="padding: 4px 8px; text-align: center; width: 8%; border: 1px solid ${theme.primary};">#</th>
+                              <th style="padding: 4px 8px; text-align: left; width: 56%; border: 1px solid ${theme.primary};">Construction Milestone / Stage Description</th>
+                              <th style="padding: 4px 8px; text-align: center; width: 16%; border: 1px solid ${theme.primary};">Schedule</th>
+                              <th style="padding: 4px 8px; text-align: right; width: 20%; border: 1px solid ${theme.primary};">Amount (Rs.)</th>
                             </tr>
                           </thead>
                           <tbody>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>1. On Booking</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.booking || fin.downPayment || 0).toLocaleString()}</b></td><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800; color: #0f172a;"><b>10. On Slab Casting (Rs. ${perSlabRate.toLocaleString()}/Slab)</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.slabCasting || 0).toLocaleString()}</b></td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>2. On Allocation</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.allocation || 0).toLocaleString()}</b></td><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>11. On Block Masonry</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.blockMasonry || 0).toLocaleString()}</b></td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>3. On Confirmation</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.confirmation || 0).toLocaleString()}</b></td><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>12. On Plaster</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.plaster || 0).toLocaleString()}</b></td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>4. On Start of Work</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.startWork || 0).toLocaleString()}</b></td><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>13. On Electric Work</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.electricWork || 0).toLocaleString()}</b></td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0; background: #f0fdf4;"><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 900; color: #166534;"><b>5. Monthly Installment Pool</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900; color: #166534;"><b>Rs. ${Number(st.monthlyPool || 0).toLocaleString()}</b></td><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>14. On Plumbing Work</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.plumbingWork || 0).toLocaleString()}</b></td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0; background: #f0f9ff;"><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 900; color: #0284c7;"><b>6. Quarterly Installments (Rs. ${p3PerQuarter.toLocaleString()}/Quarter)</b></td><td style="text-align: right; padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 900; color: #0284c7;"><b>Rs. ${Number(st.quarterly || 0).toLocaleString()}</b></td><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>15. On Colouring</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.colouring || 0).toLocaleString()}</b></td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>7. On Excavation</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.excavation || 0).toLocaleString()}</b></td><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>16. On Flooring</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.flooring || 0).toLocaleString()}</b></td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>8. On Foundation</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.foundation || 0).toLocaleString()}</b></td><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>17. On Finishing</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.finishing || 0).toLocaleString()}</b></td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 800;"><b>9. On Plinth</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900;"><b>Rs. ${Number(st.plinth || 0).toLocaleString()}</b></td><td style="padding: 2.5px 5px; border: 1px solid #e2e8f0; font-weight: 900; color: ${theme.primary};"><b>18. On Possession</b></td><td style="padding: 2.5px 5px; text-align: right; border: 1px solid #e2e8f0; font-weight: 900; color: ${theme.primary};"><b>Rs. ${Number(st.possession || 0).toLocaleString()}</b></td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">1</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700;">On Booking / Down Payment</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">At Booking</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.booking || fin.downPayment || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">2</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Allocation</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">30 Days</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.allocation || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">3</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Confirmation</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">60 Days</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.confirmation || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">4</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Start of Work</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Site Work</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.startWork || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0; background: #f0fdf4;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700; color:#166534;">5</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700; color: #166534;">Monthly Installment Schedule (${p3Duration} Months @ Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()} / Month)</td><td style="text-align:center; border: 1px solid #e2e8f0; font-weight:700; color:#166534;">Monthly</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 800; color: #166534;">Rs. ${Number(st.monthlyPool || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0; background: #f0f9ff;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700; color:#0284c7;">6</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700; color: #0284c7;">Quarterly Installments (${p3TotalQuarters} Quarters @ Rs. ${p3PerQuarter.toLocaleString()} / Quarter)</td><td style="text-align:center; border: 1px solid #e2e8f0; font-weight:700; color:#0284c7;">Quarterly</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 800; color: #0284c7;">Rs. ${Number(st.quarterly || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">7</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Excavation</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 7</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.excavation || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">8</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Foundation</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 8</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.foundation || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">9</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Plinth Level</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 9</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.plinth || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">10</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700;">On Slab Casting (7 Slabs @ Rs. ${perSlabRate.toLocaleString()} / Slab)</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 10</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.slabCasting || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">11</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Block Masonry</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 11</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.blockMasonry || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">12</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Plaster Work</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 12</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.plaster || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">13</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Electric Piping & Wiring</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 13</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.electricWork || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">14</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Plumbing & Sanitary Work</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 14</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.plumbingWork || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">15</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Colouring & Paint</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 15</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.colouring || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">16</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Flooring & Tiles</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 16</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.flooring || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">17</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Finishing & Fittings</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 17</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.finishing || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0; background: #faf5ff;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:800; color: ${theme.primary};">18</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 800; color: ${theme.primary};">On Possession Handover</td><td style="text-align:center; border: 1px solid #e2e8f0; font-weight:800; color: ${theme.primary};">Possession</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 800; color: ${theme.primary};">Rs. ${Number(st.possession || 0).toLocaleString()}</td></tr>
                           </tbody>
                         </table>
-                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 5px; padding: 3px 8px; margin-top: 3px; display: flex; justify-content: space-between; align-items: center; font-size: 9px; width: 100%; box-sizing: border-box;">
-                          <span style="font-weight: 900; color: #166534;"><i class="fa-solid fa-calculator"></i> Installment Plan Duration: <b>${p3Duration} Months</b></span>
-                          <span style="font-weight: 900; color: #15803d; font-size: 10px;"><b>Monthly Rate: Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()} / Month</b></span>
-                        </div>
                       </div>
                     `;
+
+
+
+                    
                   } else {
                     return `
-                      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 3px; font-size: 9px; box-sizing: border-box;">
+                      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 4px; font-size: 9.5px; box-sizing: border-box;">
                         <thead>
                           <tr style="background: ${theme.primary}; color: #ffffff;">
-                            <th style="padding: 4px 6px; text-align: left; width: 44%; border: 1px solid ${theme.primary};"><b>Plan 1: Description</b></th>
-                            <th style="padding: 4px 6px; text-align: center; width: 18%; border: 1px solid ${theme.primary};"><b>Details</b></th>
-                            <th style="padding: 4px 6px; text-align: right; width: 18%; border: 1px solid ${theme.primary};"><b>Payment Stage</b></th>
-                            <th style="padding: 4px 6px; text-align: right; width: 20%; border: 1px solid ${theme.primary};"><b>Amount</b></th>
+                            <th style="padding: 4px 8px; text-align: left; width: 44%; border: 1px solid ${theme.primary};">Plan 1: Description</th>
+                            <th style="padding: 4px 8px; text-align: center; width: 18%; border: 1px solid ${theme.primary};">Details</th>
+                            <th style="padding: 4px 8px; text-align: right; width: 18%; border: 1px solid ${theme.primary};">Payment Stage</th>
+                            <th style="padding: 4px 8px; text-align: right; width: 20%; border: 1px solid ${theme.primary};">Amount</th>
                           </tr>
                         </thead>
                         <tbody>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; color: #0f172a; font-weight: 800; border: 1px solid #e2e8f0;"><b>Apartment Allocation (Flat ${c.flatNo || '-'})</b></td><td style="padding: 3px 6px; text-align: center; color: #475569; font-weight: 800; border: 1px solid #e2e8f0;"><b>Floor: ${c.floor || 'Ground'} (${c.size || ''})</b></td><td style="padding: 3px 6px; text-align: right; color: #334155; font-weight: 800; border: 1px solid #e2e8f0;"><b>Total Price</b></td><td style="padding: 3px 6px; text-align: right; font-weight: 900; color: #0f172a; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</b></td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; color: #334155; font-weight: 800; border: 1px solid #e2e8f0;"><b>Booking / Down Payment</b></td><td style="padding: 3px 6px; text-align: center; color: #16a34a; font-weight: 900; border: 1px solid #e2e8f0;"><b>Paid</b></td><td style="padding: 3px 6px; text-align: right; color: #16a34a; font-weight: 800; border: 1px solid #e2e8f0;"><b>Initial</b></td><td style="padding: 3px 6px; text-align: right; font-weight: 900; color: #16a34a; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.downPayment || 0).toLocaleString()}</b></td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; color: #334155; font-weight: 800; border: 1px solid #e2e8f0;"><b>Monthly Installment Schedule</b></td><td style="padding: 3px 6px; text-align: center; color: ${theme.primary}; font-weight: 900; border: 1px solid #e2e8f0;"><b>${fin.durationMonths || 36} Months</b></td><td style="padding: 3px 6px; text-align: right; color: ${theme.primary}; font-weight: 800; border: 1px solid #e2e8f0;"><b>Per Month</b></td><td style="padding: 3px 6px; text-align: right; font-weight: 900; color: ${theme.primary}; border: 1px solid #e2e8f0;"><b>Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()}</b></td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; color: #0f172a; font-weight: 700; border: 1px solid #e2e8f0;">Apartment Allocation (Flat ${c.flatNo || '-'})</td><td style="padding: 3px 8px; text-align: center; color: #475569; border: 1px solid #e2e8f0; font-weight: 600;">Floor: ${c.floor || 'Ground'} (${c.size || ''})</td><td style="padding: 3px 8px; text-align: right; color: #334155; border: 1px solid #e2e8f0; font-weight: 600;">Total Price</td><td style="padding: 3px 8px; text-align: right; font-weight: 800; color: #0f172a; border: 1px solid #e2e8f0;">Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; color: #334155; border: 1px solid #e2e8f0; font-weight: 600;">Booking / Down Payment</td><td style="padding: 3px 8px; text-align: center; color: #16a34a; font-weight: 700; border: 1px solid #e2e8f0;">Paid</td><td style="padding: 3px 8px; text-align: right; color: #16a34a; font-weight: 700; border: 1px solid #e2e8f0;">Initial</td><td style="padding: 3px 8px; text-align: right; font-weight: 700; color: #16a34a; border: 1px solid #e2e8f0;">Rs. ${Number(fin.downPayment || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; color: #334155; border: 1px solid #e2e8f0; font-weight: 600;">Monthly Installment Schedule</td><td style="padding: 3px 8px; text-align: center; color: ${theme.primary}; font-weight: 700; border: 1px solid #e2e8f0;">${fin.durationMonths || 36} Months</td><td style="padding: 3px 8px; text-align: right; color: ${theme.primary}; font-weight: 700; border: 1px solid #e2e8f0;">Per Month</td><td style="padding: 3px 8px; text-align: right; font-weight: 800; color: ${theme.primary}; border: 1px solid #e2e8f0;">Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()}</td></tr>
                         </tbody>
                       </table>
                     `;
@@ -12991,102 +13038,181 @@ loadLicenseSettings();
               </div>
 
               <!-- Total Ribbon -->
-              <div style="display: flex; justify-content: flex-end; margin-top: 3px; margin-bottom: 6px; width: 100%; box-sizing: border-box;">
-                <div style="background: ${theme.primary}; color: #ffffff; padding: 5px 16px; border-radius: 5px; display: flex; gap: 18px; align-items: center; min-width: 210px; justify-content: space-between;">
-                  <span style="font-size: 10.5px; font-weight: 900; text-transform: uppercase;"><b>TOTAL DEAL</b></span>
-                  <span style="font-size: 13px; font-weight: 900;"><b>Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</b></span>
-                </div>
-              </div>
-
-              <!-- PAGE 1: TERMS & CONDITIONS (INCREASED LENGTH, BOLD 700 TEXT) -->
-              <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; margin-top: 5px; margin-bottom: 4px; width: 100%; box-sizing: border-box;">
-                <div style="font-size: 10px; font-weight: 900; color: #0f172a; text-transform: uppercase; margin-bottom: 4px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; display: flex; justify-content: space-between; align-items: center;">
-                  <span><i class="fa-solid fa-file-contract" style="color: ${theme.primary};"></i> <b>STANDARD TERMS & CONDITIONS OF ALLOTMENT:</b></span>
-                  <span style="font-size: 8.5px; color: #64748b; font-weight: 900;"><b>(Continued on Page 2)</b></span>
-                </div>
-                <div style="font-size: 9px; font-weight: 700; color: #0f172a; line-height: 1.52; white-space: pre-line; word-break: break-word;">
-                  ${termsPart1}
+              <div style="display: flex; justify-content: flex-end; margin-top: 4px; margin-bottom: 6px; width: 100%; box-sizing: border-box;">
+                <div style="background: ${theme.primary}; color: #ffffff; padding: 5px 18px; border-radius: 6px; display: flex; gap: 20px; align-items: center; min-width: 220px; justify-content: space-between;">
+                  <span style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Total Deal</span>
+                  <span style="font-size: 13px; font-weight: 900;">Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</span>
                 </div>
               </div>
 
             </div>
           </div>
 
-          <!-- Bottom: Page 1 Signature -->
+          <!-- Bottom: Page 1 Customer Signature -->
           ${page1SignaturesHtml}
         </div>
       `;
 
       // ========================================================
-      // PAGE 2: TERMS & CONDITIONS (EXPANDED FULL LENGTH + BOLD FONT)
+      // PAGE 2: TERMS & CONDITIONS (NO BORDER, EXACT GAP ABOVE SIGNATURES)
       // ========================================================
       htmlContent += `
-        <div style="background:#ffffff; width:210mm; min-height:295mm; max-height:295mm; height:295mm; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; overflow:hidden; position:relative; margin:0 auto; padding:18px 24px 14px 24px;">
+        <div style="background:#ffffff; width:210mm; min-height:295mm; max-height:295mm; height:295mm; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; overflow:hidden; position:relative; margin:0 auto; padding:0;">
           <div style="display:flex; flex-direction:column; flex:1; min-height:0;">
             
-            <!-- Top Sub-Header Bar (NO Big Banner at all) -->
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 10px;">
-              <h3 style="margin: 0; font-size: 13.5px; font-weight: 900; color: #0f172a; text-transform: uppercase; display: flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-file-contract" style="color: ${theme.primary};"></i> <b>STANDARD TERMS & CONDITIONS OF ALLOTMENT</b>
-              </h3>
-              <span style="font-size: 12px; font-weight: 900; color: #0f172a;">Flat No: <b style="color:${theme.primary}; font-size: 13.5px;"><b>${c.flatNo || '-'}</b></b></span>
+            <!-- Page 2 Header Banner -->
+            <div style="background: ${theme.headerBg || '#525866'}; min-height: 68px; height: 68px; padding: 0 24px; border-bottom-left-radius: 50% 16px; border-bottom-right-radius: 50% 16px; display: flex; justify-content: space-between; align-items: center; color: #ffffff; box-sizing: border-box; width: 100%;">
+              <div style="display: flex; align-items: center; gap: 14px;">
+                ${compLogo ? `
+                  <div style="height: 54px; max-width: 120px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <img src="${compLogo}" style="height: ${comp.logoSize ? Math.min(comp.logoSize, 54) : 54}px; max-height: 54px; max-width: 120px; object-fit: contain; transform: translate(${comp.logoX || 0}px, ${comp.logoY || 0}px);" alt="Logo" />
+                  </div>
+                ` : ''}
+                <div>
+                  <h2 style="margin: 0; font-size: 16px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: #ffffff;">${compProject}</h2>
+                  <div style="font-size: 8px; color: ${theme.secondary || '#e2e8f0'}; font-weight: 800; letter-spacing: 0.8px; margin-top: 1px;">
+                    TERMS & CONDITIONS OF ALLOTMENT (PAGE 2)
+                  </div>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.8px; background: rgba(255,255,255,0.15); padding: 4px 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); color: #ffffff;">
+                  REF: ${bookingId}
+                </div>
+              </div>
             </div>
 
-            <!-- Terms Container: Bold 700 Font + Increased Length/Line-Height to Fill Page 2 -->
-            <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 12px 16px; font-size: 9.2px; font-weight: 700; color: #0f172a; line-height: 1.56; white-space: pre-line; word-break: break-word; box-sizing: border-box; flex: 1; min-height: 0; overflow: hidden;">
-              ${termsPart2}
+            <!-- Page 2 Title Bar -->
+            <div style="padding: 5px 24px 0 24px; box-sizing: border-box; width: 100%;">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 2px; margin-bottom: 4px;">
+                <h3 style="margin: 0; font-size: 11px; font-weight: 900; color: #0f172a; text-transform: uppercase; display: flex; align-items: center; gap: 6px;">
+                  <i class="fa-solid fa-file-contract" style="color:${theme.primary};"></i> STANDARD TERMS & CONDITIONS OF ALLOTMENT
+                </h3>
+                <span style="font-size: 10.5px; font-weight: 800; color: #0f172a;">Flat No: <b style="color:${theme.primary}; font-size: 11.5px;">${c.flatNo || '-'}</b></span>
+              </div>
             </div>
+
+            <!-- Page 2 Terms & Conditions: Completely Borderless, Bold, Clear, Finishes Exactly Above Signatures -->
+            <div style="padding: 1px 24px 0 24px; box-sizing: border-box; width: 100%; display: flex; flex-direction: column;">
+              <div style="width: 100%;">
+                ${page2TermsHtml}
+              </div>
+            </div>
+
           </div>
 
-          <!-- Page 2 Bottom 3 Signatures: BOOKED BY, SIGNATURE OF APPLICANT, AUTHORIZED SIGNATURE -->
+          <!-- Page 2 Bottom Signatures (Positioned with clean breathing room below point 26) -->
           ${page2TermsSignaturesHtml}
         </div>
       `;
 
       pdfWrapper.innerHTML = htmlContent;
 
-      // Fast PDF Generator Call
-      generateFastPDF(pdfWrapper, `Allotment_Order_${bookingId}.pdf`, 'portrait');
+      if (typeof html2pdf === 'undefined') {
+        alert('PDF library load nahi ho saki. Internet connection check karein.');
+        return;
+      }
+
+      const opt = {
+        margin: [0, 0, 0, 0],
+        filename: `Allotment_Order_${bookingId}.pdf`,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { 
+          scale: 2, 
+          useCORS: true, 
+          scrollY: 0,
+          logging: false
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: 'css' }
+      };
+
+      // Photo, Logo aur Fingerprint (BMP) ko safely verify/convert karein taake PDF crash na ho
+      const imgs = Array.from(pdfWrapper.querySelectorAll('img'));
+      Promise.all(imgs.map(img => new Promise((resolve) => {
+        if (!img.src) {
+          img.remove();
+          return resolve();
+        }
+        const tempImg = new Image();
+        if (!img.src.startsWith('data:')) tempImg.crossOrigin = 'anonymous';
+        tempImg.onload = () => {
+          try {
+            if (img.src.startsWith('data:image/bmp')) {
+              const cv = document.createElement('canvas');
+              cv.width = tempImg.naturalWidth || 120;
+              cv.height = tempImg.naturalHeight || 120;
+              cv.getContext('2d').drawImage(tempImg, 0, 0);
+              img.src = cv.toDataURL('image/png');
+            }
+          } catch (e) {}
+          resolve();
+        };
+        tempImg.onerror = () => {
+          img.style.display = 'none';
+          resolve();
+        };
+        tempImg.src = img.src;
+      }))).then(() => {
+        return html2pdf().set(opt).from(pdfWrapper).save();
+      }).catch((err) => {
+        console.error('Customer PDF Error:', err);
+        alert('PDF download karne mein masla aaya: ' + (err && err.message ? err.message : err));
+      });
     }
 
-   // 4. SITE EXPENSE VOUCHER (STRICT SINGLE PAGE A4, LOGO + CLEAN SIGNATURES, NO THANK YOU)
-    function downloadSiteExpensePDF(id) {
-      const exp = allSiteExpensesData.find(x => x.id === id);
-      if (!exp) return;
+    // 5. OFFICE EXPENSE VOUCHER (SLATE GREY #525866 - MATCHING ALL ERP PDFS)
+    function downloadOfficeExpensePDF(id) {
+      const exp = allOfficeExpensesData.find(x => x.id === id);
+      if (!exp) {
+        alert("Office expense record nahi mila.");
+        return;
+      }
 
-      const voucherNo = 'SE-' + (exp.id ? exp.id.substring(0, 5).toUpperCase() : '001');
+      const voucherNo = 'OE-' + (exp.id ? exp.id.substring(0, 5).toUpperCase() : '001');
       const todayDate = exp.date || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
-      // Settings se live Logo aur Project Details uthana
+      // Settings se live Logo aur Company Details uthana
       const comp = getCompanyPrintProfile();
-      const compProject = comp.project || exp.project || 'BILAL HEIGHTS';
-      const compName = comp.name;
-      const compAddress = comp.address || 'Site Office';
-      const compLogo = comp.logo;
+      const compProject = comp.project || 'BILAL HEIGHTS';
+      const compName = comp.name || 'Bilal Builders & Developers';
+      const compAddress = comp.address || 'Head Office, Karachi';
+      const compPhone = comp.phone || '';
+      const compLogo = comp.logo || settingLogoBase64 || '';
+
+      const total = Number(exp.totalAmount || 0);
+      const paid = Number(exp.paidAmount || 0);
+      const rem = Number(exp.remainingAmount || 0);
 
       const pdfWrapper = document.createElement('div');
-      pdfWrapper.style.width = '100%';
+      pdfWrapper.style.width = '210mm';
+      pdfWrapper.style.minWidth = '210mm';
       pdfWrapper.style.maxWidth = '210mm';
       pdfWrapper.style.margin = '0 auto';
+      pdfWrapper.style.padding = '0';
       pdfWrapper.style.background = '#ffffff';
       pdfWrapper.style.fontFamily = "'Plus Jakarta Sans', Arial, sans-serif";
       pdfWrapper.style.boxSizing = 'border-box';
 
       pdfWrapper.innerHTML = `
-        <div style="background:#ffffff; width:210mm; height:295mm; max-height:295mm; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; overflow:hidden; position:relative;">
+        <div style="background:#ffffff; width:210mm; min-height:295mm; height:295mm; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; margin:0 auto; padding:0; position:relative;">
           <div>
             <!-- Top Slate Grey Header (#525866) with Logo -->
             <div style="background: #525866; min-height: 105px; padding: 14px 34px 20px 34px; border-bottom-left-radius: 50% 16px; border-bottom-right-radius: 50% 16px; display: flex; justify-content: space-between; align-items: center; color: #ffffff; box-sizing: border-box; width: 100%;">
               <div style="display: flex; align-items: center; gap: 16px;">
-               ${compLogo ? `
+                ${compLogo ? `
                   <div style="height: 85px; max-width: 160px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     <img src="${compLogo}" style="height: ${comp.logoSize || 85}px; max-height: 85px; max-width: 160px; object-fit: contain; transform: translate(${comp.logoX || 0}px, ${comp.logoY || 0}px);" alt="Logo" />
                   </div>
-                ` : ''}
+                ` : `
+                  <div style="width: 48px; height: 48px; border-radius: 10px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 22px;">
+                    <i class="fa-solid fa-briefcase"></i>
+                  </div>
+                `}
                 <div>
-                  <h1 style="margin: 0; font-size: 23px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #ffffff;">EXPENSE VOUCHER</h1>
+                  <h1 style="margin: 0; font-size: 23px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #ffffff;">OFFICE EXPENSE VOUCHER</h1>
                   <div style="font-size: 10px; color: #e2e8f0; font-weight: 700; letter-spacing: 0.8px; margin-top: 2px;">
-                    ${compProject} • OFFICIAL EXPENSE VOUCHER
+                    ${compProject.toUpperCase()} • ADMINISTRATIVE EXPENSE VOUCHER
                   </div>
                 </div>
               </div>
@@ -13097,82 +13223,82 @@ loadLicenseSettings();
               </div>
             </div>
 
-            <!-- Upper Meta: Paid To & Disbursed By -->
-            <div style="padding: 18px 34px 6px 34px;">
+            <!-- Upper Meta: Paid To & Issued By -->
+            <div style="padding: 18px 34px 10px 34px; box-sizing: border-box; width: 100%;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
                 <div style="width: 48%;">
-                  <div style="font-size: 12px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 3px;">Paid To:</div>
-                  <div style="font-size: 14px; font-weight: 800; color: #0f172a;">${exp.paidTo || 'Site Worker / Contractor'}</div>
-                  <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Category: <b>${exp.category || 'General Site Expense'}</b></div>
-                  <div style="font-size: 11px; color: #0284c7; font-weight: 700;">Project: ${compProject}</div>
+                  <div style="font-size: 11px; font-weight: 800; color: #525866; text-transform: uppercase; margin-bottom: 3px;">Paid To:</div>
+                  <div style="font-size: 15px; font-weight: 800; color: #0f172a;">${exp.paidTo || 'Staff / Vendor'}</div>
+                  <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Category: <b>${exp.category || 'Office Expense'}</b></div>
+                  <div style="font-size: 11px; color: #475569; margin-top: 2px;">Branch: Head Office Clifton</div>
                 </div>
 
-                <div style="width: 45%; text-align: right;">
-                  <div style="font-size: 12px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 3px;">Disbursed By:</div>
-                  <div style="font-size: 14px; font-weight: 800; color: #0f172a;">Site Cashier & Munshi</div>
-                  <div style="font-size: 11px; color: #64748b; margin-top: 2px;">${compProject} Construction Site</div>
-                  <div style="font-size: 11px; color: #166534; font-weight: 700;">Status: ${exp.status || 'Paid'}</div>
+                <div style="width: 48%; text-align: right;">
+                  <div style="font-size: 11px; font-weight: 800; color: #525866; text-transform: uppercase; margin-bottom: 3px;">Issued By:</div>
+                  <div style="font-size: 15px; font-weight: 800; color: #0f172a;">Finance & Accounts Dept</div>
+                  <div style="font-size: 11px; color: #64748b; margin-top: 2px;">${compAddress}</div>
+                  <div style="font-size: 11px; color: #166534; font-weight: 700; margin-top: 2px;">Status: ${exp.status || 'Paid'}</div>
                 </div>
               </div>
 
-              <div style="font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 14px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px;">
                 Date: <span style="font-weight: 600; color: #0f172a;">${todayDate}</span>
               </div>
 
-              <!-- Table -->
-              <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11px;">
+              <!-- Slate Grey Table (#525866) -->
+              <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
                 <thead>
-                  <tr style="background: #0d47a1; color: #ffffff;">
-                    <th style="padding: 8px 12px; text-align: left; font-weight: 700; width: 48%; border: 1px solid #0d47a1;">Expense Description</th>
-                    <th style="padding: 8px 12px; text-align: center; font-weight: 700; width: 14%; border: 1px solid #0d47a1;">Qty</th>
-                    <th style="padding: 8px 12px; text-align: right; font-weight: 700; width: 18%; border: 1px solid #0d47a1;">Total Amount</th>
-                    <th style="padding: 8px 12px; text-align: right; font-weight: 700; width: 20%; border: 1px solid #0d47a1;">Paid Amount</th>
+                  <tr style="background: #525866; color: #ffffff;">
+                    <th style="padding: 9px 12px; text-align: left; font-weight: 700; width: 48%; border: 1px solid #525866;">Expense Description</th>
+                    <th style="padding: 9px 12px; text-align: center; font-weight: 700; width: 14%; border: 1px solid #525866;">Qty</th>
+                    <th style="padding: 9px 12px; text-align: right; font-weight: 700; width: 18%; border: 1px solid #525866;">Total Amount</th>
+                    <th style="padding: 9px 12px; text-align: right; font-weight: 700; width: 20%; border: 1px solid #525866;">Paid Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 8px 12px; color: #334155; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
-                      ${exp.description || 'Site Expense Item'}
+                    <td style="padding: 10px 12px; color: #334155; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; font-weight: 600;">
+                      ${exp.description || 'Administrative Expense'}
                     </td>
-                    <td style="padding: 8px 12px; text-align: center; color: #64748b; border-right: 1px solid #e2e8f0;">1</td>
-                    <td style="padding: 8px 12px; text-align: right; color: #334155; border-right: 1px solid #e2e8f0;">Rs. ${Number(exp.totalAmount || 0).toLocaleString()}</td>
-                    <td style="padding: 8px 12px; text-align: right; font-weight: 700; color: #166534; border-right: 1px solid #e2e8f0;">Rs. ${Number(exp.paidAmount || 0).toLocaleString()}</td>
+                    <td style="padding: 10px 12px; text-align: center; color: #64748b; border-right: 1px solid #e2e8f0;">1</td>
+                    <td style="padding: 10px 12px; text-align: right; color: #334155; border-right: 1px solid #e2e8f0;">Rs. ${total.toLocaleString()}</td>
+                    <td style="padding: 10px 12px; text-align: right; font-weight: 700; color: #166534; border-right: 1px solid #e2e8f0;">Rs. ${paid.toLocaleString()}</td>
                   </tr>
                   <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 7px 12px; color: #dc2626; font-weight: 700; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">Remaining Balance Due</td>
-                    <td style="padding: 7px 12px; text-align: center; color: #64748b; border-right: 1px solid #e2e8f0;">-</td>
-                    <td style="padding: 7px 12px; text-align: right; color: #dc2626; border-right: 1px solid #e2e8f0;">Rs. ${Number(exp.remainingAmount || 0).toLocaleString()}</td>
-                    <td style="padding: 7px 12px; text-align: right; font-weight: 800; color: #dc2626; border-right: 1px solid #e2e8f0;">Rs. ${Number(exp.remainingAmount || 0).toLocaleString()}</td>
+                    <td style="padding: 8px 12px; color: #dc2626; font-weight: 700; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">Remaining Balance Due</td>
+                    <td style="padding: 8px 12px; text-align: center; color: #64748b; border-right: 1px solid #e2e8f0;">-</td>
+                    <td style="padding: 8px 12px; text-align: right; color: #dc2626; border-right: 1px solid #e2e8f0;">Rs. ${rem.toLocaleString()}</td>
+                    <td style="padding: 8px 12px; text-align: right; font-weight: 800; color: #dc2626; border-right: 1px solid #e2e8f0;">Rs. ${rem.toLocaleString()}</td>
                   </tr>
                 </tbody>
               </table>
 
-              <!-- Total Ribbon -->
+              <!-- Total Ribbon (Slate Grey #525866) -->
               <div style="display: flex; justify-content: flex-end; margin-bottom: 18px;">
-                <div style="background: #0d47a1; color: #ffffff; padding: 8px 22px; border-radius: 6px; display: flex; gap: 24px; align-items: center; min-width: 230px; justify-content: space-between;">
-                  <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase;">Amount Disbursed</span>
-                  <span style="font-size: 14.5px; font-weight: 900;">Rs. ${Number(exp.paidAmount || 0).toLocaleString()}</span>
+                <div style="background: #525866; color: #ffffff; padding: 9px 24px; border-radius: 6px; display: flex; gap: 24px; align-items: center; min-width: 240px; justify-content: space-between;">
+                  <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase;">Amount Paid</span>
+                  <span style="font-size: 15px; font-weight: 900;">Rs. ${paid.toLocaleString()}</span>
                 </div>
               </div>
 
             </div>
           </div>
 
-          <!-- Bottom: Clean Dual Signatures (Without Extra Names & Without Thank You) -->
-          <div style="padding: 0 34px 30px 34px; display: flex; justify-content: space-between; align-items: flex-end;">
-            <!-- Left: Receiver Signature -->
+          <!-- Bottom: Dual Signatures -->
+          <div style="padding: 0 34px 28px 34px; display: flex; justify-content: space-between; align-items: flex-end; box-sizing: border-box; width: 100%;">
+            <!-- Left: Receiver / Staff Signature -->
             <div style="text-align: center; width: 210px;">
               <div style="height: 38px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
-                RECEIVER SIGNATURE
+              <div style="border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 10.5px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
+                RECEIVER / STAFF SIGNATURE
               </div>
             </div>
 
-            <!-- Right: Munshi / Supervisor Signature -->
+            <!-- Right: Accountant / Officer Signature -->
             <div style="text-align: center; width: 210px;">
               <div style="height: 38px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
-                MUNSHI / SUPERVISOR
+              <div style="border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 10.5px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
+                ACCOUNTANT / OFFICER
               </div>
             </div>
           </div>
@@ -13181,148 +13307,18 @@ loadLicenseSettings();
 
       const opt = {
         margin: [0, 0, 0, 0],
-        filename: `Site_Voucher_${voucherNo}.pdf`,
+        filename: `Office_Voucher_${voucherNo}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2.2, useCORS: true, scrollY: 0 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: 'avoid-all' }
+        pagebreak: { mode: ['css', 'legacy'] }
       };
 
-      if (typeof html2pdf !== 'undefined') html2pdf().set(opt).from(pdfWrapper).save();
-      else alert('PDF library load nahi ho saki.');
-    }
-
-    // 5. OFFICE EXPENSE VOUCHER (STRICT SINGLE PAGE A4, LOGO + CLEAN SIGNATURES, NO THANK YOU)
-    function downloadOfficeExpensePDF(id) {
-      const exp = allOfficeExpensesData.find(x => x.id === id);
-      if (!exp) return;
-
-      const voucherNo = 'OE-' + (exp.id ? exp.id.substring(0, 5).toUpperCase() : '001');
-      const todayDate = exp.date || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-
-      // Settings se live Logo aur Project Details uthana
-      const comp = getCompanyPrintProfile();
-      const compProject = comp.project;
-      const compName = comp.name;
-      const compAddress = comp.address || 'Head Office';
-      const compLogo = comp.logo;
-
-      const pdfWrapper = document.createElement('div');
-      pdfWrapper.style.width = '100%';
-      pdfWrapper.style.maxWidth = '210mm';
-      pdfWrapper.style.margin = '0 auto';
-      pdfWrapper.style.background = '#ffffff';
-      pdfWrapper.style.fontFamily = "'Plus Jakarta Sans', Arial, sans-serif";
-      pdfWrapper.style.boxSizing = 'border-box';
-
-      pdfWrapper.innerHTML = `
-        <div style="background:#ffffff; width:210mm; height:295mm; max-height:295mm; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; overflow:hidden; position:relative;">
-          <div>
-            <!-- Top Blue Wave Header with Logo -->
-            <div style="background: linear-gradient(135deg, #092c6b 0%, #0d47a1 50%, #1976d2 100%); padding: 22px 34px 30px 34px; border-bottom-left-radius: 50% 18px; border-bottom-right-radius: 50% 18px; display: flex; justify-content: space-between; align-items: center; color: #ffffff;">
-              <div style="display: flex; align-items: center; gap: 12px;">
-                ${compLogo ? `
-                  <div style="height: 70px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 12px; background: transparent;">
-                    <img src="${compLogo}" style="max-width: 100%; max-height: 100%; object-fit: contain; background: transparent;" alt="Logo" />
-                  </div>
-                ` : ''}
-              <div>
-                  <h1 style="margin: 0; font-size: 23px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase;">OFFICE EXPENSE VOUCHER</h1>
-                  <div style="font-size: 10.5px; color: #bbdefb; font-weight: 700; letter-spacing: 0.8px; margin-top: 2px;">
-                    ${compProject} • ADMINISTRATIVE EXPENSE VOUCHER
-                  </div>
-                </div>
-              </div>
-              <div style="text-align: right;">
-                <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.8px; background: rgba(255,255,255,0.18); padding: 6px 14px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.3);">
-                  NO: ${voucherNo}
-                </div>
-              </div>
-            </div>
-
-            <!-- Upper Meta: Paid To & Issued By -->
-            <div style="padding: 18px 34px 6px 34px;">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
-                <div style="width: 48%;">
-                  <div style="font-size: 12px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 3px;">Paid To:</div>
-                  <div style="font-size: 14px; font-weight: 800; color: #0f172a;">${exp.paidTo || 'Staff / Vendor'}</div>
-                  <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Category: <b>${exp.category || 'Office Expense'}</b></div>
-                  <div style="font-size: 11px; color: #0284c7; font-weight: 700;">Branch: Head Office Clifton</div>
-                </div>
-
-                <div style="width: 45%; text-align: right;">
-                  <div style="font-size: 12px; font-weight: 800; color: #0d47a1; text-transform: uppercase; margin-bottom: 3px;">Issued By:</div>
-                  <div style="font-size: 14px; font-weight: 800; color: #0f172a;">Finance & Accounts Dept</div>
-                  <div style="font-size: 11px; color: #64748b; margin-top: 2px;">${compProject} Corporate Office</div>
-                  <div style="font-size: 11px; color: #166534; font-weight: 700;">Status: ${exp.status || 'Paid'}</div>
-                </div>
-              </div>
-
-              <div style="font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 14px;">
-                Date: <span style="font-weight: 600; color: #0f172a;">${todayDate}</span>
-              </div>
-
-              <!-- Table -->
-              <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11px;">
-                <thead>
-                  <tr style="background: #0d47a1; color: #ffffff;">
-                    <th style="padding: 8px 12px; text-align: left; font-weight: 700; width: 48%; border: 1px solid #0d47a1;">Expense Description</th>
-                    <th style="padding: 8px 12px; text-align: center; font-weight: 700; width: 14%; border: 1px solid #0d47a1;">Qty</th>
-                    <th style="padding: 8px 12px; text-align: right; font-weight: 700; width: 18%; border: 1px solid #0d47a1;">Total Amount</th>
-                    <th style="padding: 8px 12px; text-align: right; font-weight: 700; width: 20%; border: 1px solid #0d47a1;">Paid Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 8px 12px; color: #334155; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
-                      ${exp.description || 'Administrative Expense'}
-                    </td>
-                    <td style="padding: 8px 12px; text-align: center; color: #64748b; border-right: 1px solid #e2e8f0;">1</td>
-                    <td style="padding: 8px 12px; text-align: right; color: #334155; border-right: 1px solid #e2e8f0;">Rs. ${Number(exp.totalAmount || 0).toLocaleString()}</td>
-                    <td style="padding: 8px 12px; text-align: right; font-weight: 700; color: #166534; border-right: 1px solid #e2e8f0;">Rs. ${Number(exp.paidAmount || 0).toLocaleString()}</td>
-                  </tr>
-                  <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 7px 12px; color: #dc2626; font-weight: 700; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">Remaining Balance Due</td>
-                    <td style="padding: 7px 12px; text-align: center; color: #64748b; border-right: 1px solid #e2e8f0;">-</td>
-                    <td style="padding: 7px 12px; text-align: right; color: #dc2626; border-right: 1px solid #e2e8f0;">Rs. ${Number(exp.remainingAmount || 0).toLocaleString()}</td>
-                    <td style="padding: 7px 12px; text-align: right; font-weight: 800; color: #dc2626; border-right: 1px solid #e2e8f0;">Rs. ${Number(exp.remainingAmount || 0).toLocaleString()}</td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <!-- Total Ribbon -->
-              <div style="display: flex; justify-content: flex-end; margin-bottom: 18px;">
-                <div style="background: #0d47a1; color: #ffffff; padding: 8px 22px; border-radius: 6px; display: flex; gap: 24px; align-items: center; min-width: 230px; justify-content: space-between;">
-                  <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase;">Amount Paid</span>
-                  <span style="font-size: 14.5px; font-weight: 900;">Rs. ${Number(exp.paidAmount || 0).toLocaleString()}</span>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- Bottom: Clean Dual Signatures (Without Extra Names & Without Thank You) -->
-          <div style="padding: 0 34px 30px 34px; display: flex; justify-content: space-between; align-items: flex-end;">
-            <!-- Left: Receiver / Staff Signature -->
-            <div style="text-align: center; width: 210px;">
-              <div style="height: 38px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
-                RECEIVER / STAFF SIGNATURE
-              </div>
-            </div>
-
-            <!-- Right: Accountant / Officer Signature -->
-            <div style="text-align: center; width: 210px;">
-              <div style="height: 38px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
-                ACCOUNTANT / OFFICER
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      generateFastPDF(pdfWrapper, `Office_Voucher_${voucherNo}.pdf`, 'portrait');
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(pdfWrapper).save();
+      } else {
+        alert('PDF library load nahi ho saki. Internet connection check karein.');
+      }
     }
 
 
@@ -13732,7 +13728,17 @@ loadLicenseSettings();
       </div>
     `;
 
-    generateFastPDF(pdfWrapper, `${v.voucherNo || 'VOUCHER'}.pdf`, 'portrait');
+    const opt = {
+      margin: [0, 0, 0, 0],
+      filename: `${v.voucherNo || 'VOUCHER'}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: 'css' }
+    };
+
+    if (typeof html2pdf !== 'undefined') html2pdf().set(opt).from(pdfWrapper).save();
+    else alert('PDF library load nahi ho saki.');
   }
     
 function filterCashVouchersTable() {
@@ -14776,33 +14782,7 @@ function renderCashBookReport() {
 
       let cashTransactions = [];
 
-      // 1. Customer Registration Down Payments (Top Payments)
-      (allCustomersData || []).forEach(c => {
-        const down = parseFloat(c.financials?.downPayment) || 0;
-        const o1 = c.firstOwner || c.secondOwner || {};
-
-        const hasDownRec = (allPaymentsData || []).some(p => 
-          ((p.customerId && p.customerId === c.id) || (p.flatNo && c.flatNo && String(p.flatNo).trim() === String(c.flatNo).trim())) && 
-          (p.head === 'Down Payment' || p.head === 'Booking / Down Payment')
-        );
-
-        if (!hasDownRec && down > 0) {
-          let cDate = c.registrationDate || c.date;
-          if (!cDate && c.createdAt) {
-            try { cDate = c.createdAt.toDate ? c.createdAt.toDate().toISOString().split('T')[0] : String(c.createdAt).substring(0, 10); } catch(e){}
-          }
-          if (!cDate) cDate = new Date().toISOString().split('T')[0];
-
-          cashTransactions.push({
-            date: cDate,
-            ref: 'BH-DP-' + (c.id ? c.id.substring(0, 4).toUpperCase() : 'BOOK'),
-            desc: `Booking / Down Payment - ${o1.name || 'Customer'} (Flat ${c.flatNo || '-'})`,
-            head: 'Down Payment',
-            cashIn: down,
-            cashOut: 0
-          });
-        }
-      });
+      // 1. Cash Book mein registration form se auto-entry band kar di gayi hai (Sirf raseed aayegi)
 
       // 2. Customer Installments / Collections
       (allPaymentsData || []).forEach(p => {
@@ -15237,7 +15217,20 @@ function downloadCashBookPDF() {
     </div>
   `;
 
-  generateFastPDF(pdfWrapper, `Cash_Book_Report_${todayDate.replace(/\s+/g, '_')}.pdf`, 'landscape');
+  const opt = {
+    margin: [0, 0, 0, 0],
+    filename: `Cash_Book_Report_${todayDate.replace(/\s+/g, '_')}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+    pagebreak: { mode: 'css' }
+  };
+
+  if (typeof html2pdf !== 'undefined') {
+    html2pdf().set(opt).from(pdfWrapper).save();
+  } else {
+    alert('PDF library load nahi ho saki.');
+  }
 }
 
 
@@ -15294,7 +15287,7 @@ function renderProfitLossReport() {
 
   if (!tbody) return;
 
-  // 1. REVENUE (Installments + Down Payments + CRV Receipts)
+  // 1. REVENUE (Installments + CRV Receipts)
   let totalInstallments = 0;
   (allPaymentsData || []).forEach(p => {
     if (dateFrom && p.date < dateFrom) return;
@@ -15302,27 +15295,6 @@ function renderProfitLossReport() {
     totalInstallments += (parseFloat(p.amount) || 0);
   });
 
-  let totalDownPayments = 0;
-  (allCustomersData || []).forEach(c => {
-    const down = parseFloat(c.financials?.downPayment) || 0;
-    let cDate = c.registrationDate || c.date;
-    if (!cDate && c.createdAt) {
-      try { cDate = c.createdAt.toDate ? c.createdAt.toDate().toISOString().split('T')[0] : String(c.createdAt).substring(0, 10); } catch(e){}
-    }
-
-    if (dateFrom && cDate && cDate < dateFrom) return;
-    if (dateTo && cDate && cDate > dateTo) return;
-
-   const hasDownRec = (allPaymentsData || []).some(p => 
-      ((p.customerId && p.customerId === c.id) || (p.flatNo && c.flatNo && p.flatNo === c.flatNo)) && 
-      (p.head === 'Down Payment' || p.head === 'Booking / Down Payment')
-    );
-    if (!hasDownRec && down > 0) {
-      totalDownPayments += down;
-    }
-  });
-
-  // Cash Vouchers (CRV & CPV)
   let crvIncome = 0;
   let cpvTotalExpenses = 0;
 
@@ -15334,11 +15306,12 @@ function renderProfitLossReport() {
     if (v.type === 'RECEIPT') {
       crvIncome += amt;
     } else if (v.type === 'PAYMENT') {
-      cpvTotalExpenses += amt; // Tamam Cash Payment Vouchers ko expense mein shamil karein
+      cpvTotalExpenses += amt;
     }
   });
 
-  const grandRevenue = totalInstallments + totalDownPayments + crvIncome;
+  // Revenue sirf actual raseedon aur CRV cash receipts se count hoga
+  const grandRevenue = totalInstallments + crvIncome;
 
   // 2. DIRECT CONSTRUCTION COSTS
   let totalPurchases = 0;
@@ -15400,8 +15373,8 @@ function renderProfitLossReport() {
       <td style="text-align:right;">-</td>
     </tr>
     <tr>
-      <td style="padding-left:24px;">Customer Booking / Down Payments (Advance)</td>
-      <td style="text-align:right; font-weight:700; color:#16a34a;">Rs. ${totalDownPayments.toLocaleString()}</td>
+      <td style="padding-left:24px;">Customer Installments Collected (Raseedein)</td>
+      <td style="text-align:right; font-weight:700; color:#16a34a;">Rs. ${totalInstallments.toLocaleString()}</td>
       <td style="text-align:right;">-</td>
     </tr>
     ${crvIncome > 0 ? `
@@ -15490,26 +15463,7 @@ function downloadProfitLossPDF() {
     totalInstallments += (parseFloat(p.amount) || 0);
   });
 
-  let totalDownPayments = 0;
-  (allCustomersData || []).forEach(c => {
-    const down = parseFloat(c.financials?.downPayment) || 0;
-    let cDate = c.registrationDate || c.date;
-    if (!cDate && c.createdAt) {
-      try { cDate = c.createdAt.toDate ? c.createdAt.toDate().toISOString().split('T')[0] : String(c.createdAt).substring(0, 10); } catch(e){}
-    }
-    if (dateFrom && cDate && cDate < dateFrom) return;
-    if (dateTo && cDate && cDate > dateTo) return;
-
-    const hasDownRec = (allPaymentsData || []).some(p => 
-      ((p.customerId && p.customerId === c.id) || (p.flatNo && c.flatNo && p.flatNo === c.flatNo)) && 
-      (p.head === 'Down Payment' || p.head === 'Booking / Down Payment')
-    );
-    if (!hasDownRec && down > 0) {
-      totalDownPayments += down;
-    }
-  });
-
-  let displayRevenue = totalInstallments + totalDownPayments;
+  let displayRevenue = totalInstallments;
 
   // 2. Direct Construction Costs
   let totalPurchases = 0;
@@ -15748,7 +15702,20 @@ function downloadProfitLossPDF() {
     </div>
   `;
 
-  generateFastPDF(pdfWrapper, `Profit_Loss_Statement_${todayDate.replace(/\s+/g, '_')}.pdf`, 'portrait');
+  const opt = {
+    margin: [0, 0, 0, 0],
+    filename: `Profit_Loss_Statement_${todayDate.replace(/\s+/g, '_')}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['css', 'legacy'] }
+  };
+
+  if (typeof html2pdf !== 'undefined') {
+    html2pdf().set(opt).from(pdfWrapper).save();
+  } else {
+    alert('PDF library load nahi ho saki.');
+  }
 }
 
 
@@ -15782,18 +15749,7 @@ function updateDashboardChartsAndStats() {
     else bankBal += amt;
   });
 
-  // B. Registration Down Payments (Agar alag receipt na bani ho)
-  (allCustomersData || []).forEach(c => {
-    const down = parseFloat(c.financials?.downPayment) || 0;
-    const hasDownRec = (allPaymentsData || []).some(p => 
-      ((p.customerId && p.customerId === c.id) || (p.flatNo && c.flatNo && String(p.flatNo).trim() === String(c.flatNo).trim())) && 
-      (p.head === 'Down Payment' || p.head === 'Booking / Down Payment')
-    );
-    if (!hasDownRec && down > 0) {
-      customerCollections += down;
-      cashBal += down; // Cash drawer mein jama hogi
-    }
-  });
+  // B. Down Payment auto-add nahi hogi (Sirf official Receipts se count hogi)
 
   // C. Cash Vouchers & Capital Funds (CRV = Cash In, CPV = Cash Out)
   (allCashVouchersData || []).forEach(v => {
@@ -16215,10 +16171,24 @@ function resetAccountLedgerDates() {
   renderAccountLedgerReport();
 }
 
-// Helper to extract clean name (brackets hata kar sirf naam match kare)
+// Helper to extract clean name (brackets, Mr./Mrs./Ms. aur extra spaces hata kar match kare)
 function extractCleanAccName(rawStr) {
   if (!rawStr) return '';
-  return rawStr.replace(/\s*\(.*?\)\s*/g, '').trim().toLowerCase();
+  return rawStr
+    .replace(/\s*\(.*?\)\s*/g, '')
+    .replace(/^(mr\.|mrs\.|ms\.|dr\.|(mr|mrs|ms|miss|dr)\s+)\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function isLedgerAccountMatch(recordName, cleanTargetName) {
+  if (!recordName || !cleanTargetName) return false;
+  const cleanRecord = extractCleanAccName(recordName);
+  if (!cleanRecord) return false;
+  return cleanRecord === cleanTargetName ||
+         cleanRecord.includes(cleanTargetName) ||
+         cleanTargetName.includes(cleanRecord);
 }
 
 function renderAccountLedgerReport() {
@@ -16242,10 +16212,9 @@ function renderAccountLedgerReport() {
 
   let ledgerEntries = [];
 
-  // (1) Customer Receipts
+ // (1) Customer Receipts
   (allPaymentsData || []).forEach(p => {
-    const cName = extractCleanAccName(p.customerName);
-    if (isAll || cName === cleanTargetName || (p.customerName && p.customerName.toLowerCase().includes(cleanTargetName))) {
+    if (isAll || isLedgerAccountMatch(p.customerName, cleanTargetName)) {
       ledgerEntries.push({
         date: p.date,
         ref: p.receiptNo || 'BH-REC',
@@ -16258,8 +16227,7 @@ function renderAccountLedgerReport() {
 
   // (2) Supplier Purchases
   (allPurchaserData || []).forEach(pur => {
-    const vName = extractCleanAccName(pur.vendor);
-    if (isAll || vName === cleanTargetName || (pur.vendor && pur.vendor.toLowerCase().includes(cleanTargetName))) {
+    if (isAll || isLedgerAccountMatch(pur.vendor, cleanTargetName)) {
       const total = parseFloat(pur.total || pur.totalAmount) || 0;
       const paid = parseFloat(pur.paid || pur.paidAmount) || 0;
 
@@ -16275,8 +16243,7 @@ function renderAccountLedgerReport() {
 
   // (3) Cash Vouchers (CPV & CRV)
   (allCashVouchersData || []).forEach(v => {
-    const partyClean = extractCleanAccName(v.party);
-    if (isAll || partyClean === cleanTargetName || (v.party && v.party.toLowerCase().includes(cleanTargetName))) {
+    if (isAll || isLedgerAccountMatch(v.party, cleanTargetName)) {
       const amt = parseFloat(v.amount) || 0;
       ledgerEntries.push({
         date: v.date,
@@ -16385,8 +16352,7 @@ function downloadAccountLedgerPDF() {
 
   // 1. Customer Receipts
   (allPaymentsData || []).forEach(p => {
-    const cName = extractCleanAccName(p.customerName);
-    if (isAll || cName === cleanTargetName || (p.customerName && p.customerName.toLowerCase().includes(cleanTargetName))) {
+    if (isAll || isLedgerAccountMatch(p.customerName, cleanTargetName)) {
       ledgerEntries.push({
         date: p.date,
         ref: p.receiptNo || 'BH-REC',
@@ -16399,8 +16365,7 @@ function downloadAccountLedgerPDF() {
 
   // 2. Supplier Purchases
   (allPurchaserData || []).forEach(pur => {
-    const vName = extractCleanAccName(pur.vendor);
-    if (isAll || vName === cleanTargetName || (pur.vendor && pur.vendor.toLowerCase().includes(cleanTargetName))) {
+    if (isAll || isLedgerAccountMatch(pur.vendor, cleanTargetName)) {
       const total = parseFloat(pur.total || pur.totalAmount) || 0;
       const paid = parseFloat(pur.paid || pur.paidAmount) || 0;
       ledgerEntries.push({
@@ -16415,8 +16380,7 @@ function downloadAccountLedgerPDF() {
 
   // 3. Cash Vouchers (CPV & CRV)
   (allCashVouchersData || []).forEach(v => {
-    const partyClean = extractCleanAccName(v.party);
-    if (isAll || partyClean === cleanTargetName || (v.party && v.party.toLowerCase().includes(cleanTargetName))) {
+    if (isAll || isLedgerAccountMatch(v.party, cleanTargetName)) {
       const amt = parseFloat(v.amount) || 0;
       ledgerEntries.push({
         date: v.date,
@@ -16468,7 +16432,7 @@ function downloadAccountLedgerPDF() {
   }
 
   const pdfWrapper = document.createElement('div');
-  pdfWrapper.style.width = '100%';
+  pdfWrapper.style.width = '297mm';
   pdfWrapper.style.maxWidth = '297mm';
   pdfWrapper.style.margin = '0 auto';
   pdfWrapper.style.background = '#ffffff';
@@ -16594,7 +16558,20 @@ function downloadAccountLedgerPDF() {
     </div>
   `;
 
-  generateFastPDF(pdfWrapper, `Account_Ledger_${(selectedAcc || 'All').replace(/\s+/g, '_')}_${todayDate.replace(/\s+/g, '_')}.pdf`, 'landscape');
+  const opt = {
+    margin: [0, 0, 0, 0],
+    filename: `Account_Ledger_${(selectedAcc || 'All').replace(/\s+/g, '_')}_${todayDate.replace(/\s+/g, '_')}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2.2, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+  };
+
+  if (typeof html2pdf !== 'undefined') {
+    html2pdf().set(opt).from(pdfWrapper).save();
+  } else {
+    alert('PDF library load nahi ho saki.');
+  }
 }
 
 // Direct Click Attachment (Bina DOMContentLoaded ke intizar ke foran kaam karega)
@@ -16906,7 +16883,16 @@ function downloadSiteLedgerPDF() {
     </div>
   `;
 
-  generateFastPDF(pdfWrapper, `Site_Expense_Ledger_${todayDate.replace(/\s+/g, '_')}.pdf`, 'landscape');
+  const opt = {
+    margin: [0, 0, 0, 0],
+    filename: `Site_Expense_Ledger_${todayDate.replace(/\s+/g, '_')}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+    pagebreak: { mode: 'css' }
+  };
+
+  if (typeof html2pdf !== 'undefined') html2pdf().set(opt).from(pdfWrapper).save();
 }
 
 // ========================================================
@@ -17073,8 +17059,175 @@ function downloadOfficeLedgerPDF() {
     </div>
   `;
 
-  generateFastPDF(pdfWrapper, `Office_Petty_Cash_Ledger_${todayDate.replace(/\s+/g, '_')}.pdf`, 'landscape');
+  const opt = {
+    margin: [0, 0, 0, 0],
+    filename: `Office_Petty_Cash_Ledger_${todayDate.replace(/\s+/g, '_')}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+    pagebreak: { mode: 'css' }
+  };
+
+  if (typeof html2pdf !== 'undefined') html2pdf().set(opt).from(pdfWrapper).save();
 }
+
+// 5-B. SITE EXPENSE VOUCHER PDF (SINGLE PAGE A4 MATCHING EXACT THEME)
+    function downloadSiteExpensePDF(id) {
+      const exp = allSiteExpensesData.find(x => x.id === id);
+      if (!exp) {
+        alert("Site expense record nahi mila.");
+        return;
+      }
+
+      const voucherNo = 'SE-' + (exp.id ? exp.id.substring(0, 5).toUpperCase() : '001');
+      const todayDate = exp.date || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      // Settings se live Logo aur Project Details uthana
+      const comp = getCompanyPrintProfile();
+      const compProject = comp.project || 'BILAL HEIGHTS';
+      const compName = comp.name || 'Bilal Builders & Developers';
+      const compAddress = comp.address || 'Site Office';
+      const compPhone = comp.phone || '';
+      const compLogo = comp.logo || settingLogoBase64 || '';
+
+      const total = Number(exp.totalAmount || 0);
+      const paid = Number(exp.paidAmount || 0);
+      const rem = Number(exp.remainingAmount || 0);
+
+      const pdfWrapper = document.createElement('div');
+      pdfWrapper.style.width = '210mm';
+      pdfWrapper.style.minWidth = '210mm';
+      pdfWrapper.style.maxWidth = '210mm';
+      pdfWrapper.style.margin = '0 auto';
+      pdfWrapper.style.padding = '0';
+      pdfWrapper.style.background = '#ffffff';
+      pdfWrapper.style.fontFamily = "'Plus Jakarta Sans', Arial, sans-serif";
+      pdfWrapper.style.boxSizing = 'border-box';
+
+      pdfWrapper.innerHTML = `
+        <div style="background:#ffffff; width:210mm; min-height:295mm; height:295mm; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; margin:0 auto; padding:0; position:relative;">
+          <div>
+            <!-- Top Slate Grey Header (#525866) with Logo -->
+            <div style="background: #525866; min-height: 105px; padding: 14px 34px 20px 34px; border-bottom-left-radius: 50% 16px; border-bottom-right-radius: 50% 16px; display: flex; justify-content: space-between; align-items: center; color: #ffffff; box-sizing: border-box; width: 100%;">
+              <div style="display: flex; align-items: center; gap: 16px;">
+                ${compLogo ? `
+                  <div style="height: 85px; max-width: 160px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <img src="${compLogo}" style="height: ${comp.logoSize || 85}px; max-height: 85px; max-width: 160px; object-fit: contain; transform: translate(${comp.logoX || 0}px, ${comp.logoY || 0}px);" alt="Logo" />
+                  </div>
+                ` : `
+                  <div style="width: 48px; height: 48px; border-radius: 10px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 22px;">
+                    <i class="fa-solid fa-helmet-safety"></i>
+                  </div>
+                `}
+                <div>
+                  <h1 style="margin: 0; font-size: 23px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #ffffff;">SITE EXPENSE VOUCHER</h1>
+                  <div style="font-size: 10px; color: #e2e8f0; font-weight: 700; letter-spacing: 0.8px; margin-top: 2px;">
+                    ${compProject} • SITE CONSTRUCTION & LABOUR VOUCHER
+                  </div>
+                </div>
+              </div>
+              <div style="text-align: right; flex-shrink: 0;">
+                <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.8px; background: rgba(255,255,255,0.15); padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); color: #ffffff;">
+                  NO: ${voucherNo}
+                </div>
+              </div>
+            </div>
+
+            <!-- Upper Meta: Paid To & Issued By -->
+            <div style="padding: 18px 34px 10px 34px; box-sizing: border-box; width: 100%;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                <div style="width: 48%;">
+                  <div style="font-size: 11px; font-weight: 800; color: #525866; text-transform: uppercase; margin-bottom: 3px;">Paid To (Worker / Vendor):</div>
+                  <div style="font-size: 15px; font-weight: 800; color: #0f172a;">${exp.paidTo || 'Site Worker / Contractor'}</div>
+                  <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Category: <b>${exp.category || 'Site Expense'}</b></div>
+                  <div style="font-size: 11px; color: #0284c7; font-weight: 700; margin-top: 2px;">Project: ${compProject} Site</div>
+                </div>
+
+                <div style="width: 48%; text-align: right;">
+                  <div style="font-size: 11px; font-weight: 800; color: #525866; text-transform: uppercase; margin-bottom: 3px;">Issued By:</div>
+                  <div style="font-size: 15px; font-weight: 800; color: #0f172a;">Site Management & Accounts</div>
+                  <div style="font-size: 11px; color: #64748b; margin-top: 2px;">${compAddress}</div>
+                  <div style="font-size: 11px; color: #166534; font-weight: 700;">Status: ${exp.status || 'Paid'}</div>
+                </div>
+              </div>
+
+              <div style="font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 14px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px;">
+                Date: <span style="font-weight: 600; color: #0f172a;">${todayDate}</span>
+              </div>
+
+              <!-- Table -->
+              <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
+                <thead>
+                  <tr style="background: #525866; color: #ffffff;">
+                    <th style="padding: 9px 12px; text-align: left; font-weight: 700; width: 48%; border: 1px solid #525866;">Expense Description</th>
+                    <th style="padding: 9px 12px; text-align: center; font-weight: 700; width: 14%; border: 1px solid #525866;">Qty</th>
+                    <th style="padding: 9px 12px; text-align: right; font-weight: 700; width: 18%; border: 1px solid #525866;">Total Amount</th>
+                    <th style="padding: 9px 12px; text-align: right; font-weight: 700; width: 20%; border: 1px solid #525866;">Paid Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 10px 12px; color: #334155; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; font-weight: 600;">
+                      ${exp.description || 'Site Running Expense'}
+                    </td>
+                    <td style="padding: 10px 12px; text-align: center; color: #64748b; border-right: 1px solid #e2e8f0;">1</td>
+                    <td style="padding: 10px 12px; text-align: right; color: #334155; border-right: 1px solid #e2e8f0;">Rs. ${total.toLocaleString()}</td>
+                    <td style="padding: 10px 12px; text-align: right; font-weight: 700; color: #166534; border-right: 1px solid #e2e8f0;">Rs. ${paid.toLocaleString()}</td>
+                  </tr>
+                  <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 8px 12px; color: #dc2626; font-weight: 700; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">Remaining Balance Due</td>
+                    <td style="padding: 8px 12px; text-align: center; color: #64748b; border-right: 1px solid #e2e8f0;">-</td>
+                    <td style="padding: 8px 12px; text-align: right; color: #dc2626; border-right: 1px solid #e2e8f0;">Rs. ${rem.toLocaleString()}</td>
+                    <td style="padding: 8px 12px; text-align: right; font-weight: 800; color: #dc2626; border-right: 1px solid #e2e8f0;">Rs. ${rem.toLocaleString()}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Total Ribbon -->
+              <div style="display: flex; justify-content: flex-end; margin-bottom: 18px;">
+                <div style="background: #525866; color: #ffffff; padding: 9px 24px; border-radius: 6px; display: flex; gap: 24px; align-items: center; min-width: 240px; justify-content: space-between;">
+                  <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase;">Amount Paid</span>
+                  <span style="font-size: 15px; font-weight: 900;">Rs. ${paid.toLocaleString()}</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Bottom: Dual Signatures -->
+          <div style="padding: 0 34px 28px 34px; display: flex; justify-content: space-between; align-items: flex-end; box-sizing: border-box; width: 100%;">
+            <div style="text-align: center; width: 210px;">
+              <div style="height: 38px;"></div>
+              <div style="border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
+                RECEIVER / LABOUR SIGNATURE
+              </div>
+            </div>
+
+            <div style="text-align: center; width: 210px;">
+              <div style="height: 38px;"></div>
+              <div style="border-top: 1.5px solid #0f172a; padding-top: 5px; font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
+                SITE INCHARGE / OFFICER
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const opt = {
+        margin: [0, 0, 0, 0],
+        filename: `Site_Voucher_${voucherNo}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2.2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
+      };
+
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(pdfWrapper).save();
+      } else {
+        alert('PDF library load nahi ho saki. Internet connection check karein.');
+      }
+    }
 
   </script>
 
