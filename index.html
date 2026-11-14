@@ -2977,19 +2977,16 @@
                   </div>
 
                   <div>
-                    <label>Floor</label>
-                    <input type="text" id="custFloor" placeholder="Select flat above" readonly style="background:#f1f5f9; font-weight:600; color:#0f172a;" />
+                    <label>Floor *</label>
+                    <input type="text" id="custFloor" placeholder="e.g. 1st Floor, 2nd Floor, 3rd Floor" style="background:#ffffff; font-weight:700; color:#0f172a;" />
                   </div>
 
-                  <div>
-                    <label>Size (Sq. Ft)</label>
-                    <input type="text" id="custSize" placeholder="Select flat above" readonly style="background:#f1f5f9; font-weight:600; color:#0f172a;" />
-                  </div>
+                  <input type="hidden" id="custSize" value="" />
 
-                  <!-- Flat Category / Unit Type Input -->
+                  <!-- Unit Type Input -->
                   <div>
-                    <label style="color:#1e40af; font-weight:800;">Flat Category / Unit Type *</label>
-                    <input type="text" id="custCategory" placeholder="e.g. 2 Bed DD, 2 Bed Lounge" style="background:#ffffff; font-weight:700; color:#0f172a; border-color:#2563eb;" />
+                    <label style="color:#1e40af; font-weight:800;">Type *</label>
+                    <input type="text" id="custCategory" placeholder="e.g. Type A, Type B" required style="background:#ffffff; font-weight:700; color:#0f172a; border-color:#2563eb;" />
                   </div>
 
                   <!-- Ownership Type Dropdown (Default Single Owner) -->
@@ -3750,7 +3747,7 @@
           <div class="card-panel">
             <div class="panel-header">
               <h3 class="panel-title"><i class="fa-solid fa-cart-plus"></i> Add Purchase  Bill</h3>
-              <button class="btn-action-primary" style="background:#0284c7; padding:9px 16px; font-size:13.5px;" onclick="openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'purchaserDetails', 'subPurchaserDetails')">
+              <button class="btn-action-primary" style="background:#0284c7; padding:9px 16px; font-size:13.5px;" onclick="openAndSwitch('purchaserSubmenu', 'navPurchaserParent', 'purchaserDetails', 'subPurchaserDetails')">
                 <i class="fa-solid fa-table-list"></i> View Purchase List
               </button>
             </div>
@@ -9201,16 +9198,8 @@ db.collection('customers').onSnapshot(snap => {
         if (c.flatId) flatSelect.value = c.flatId;
       }
 
-      const flatData = {
-    project: document.getElementById('modalFlatProject').value,
-    flatNo: document.getElementById('modalFlatNo').value.trim(),
-    floor: document.getElementById('modalFlatFloor').value,
-    size: document.getElementById('modalFlatSize').value.trim(),
-    price: document.getElementById('modalFlatPrice').value.trim(),
-    status: document.getElementById('modalFlatStatus').value,
-    notes: document.getElementById('modalFlatNotes').value.trim(),
-    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  };
+      if (document.getElementById('custFloor')) document.getElementById('custFloor').value = c.floor || '';
+      if (document.getElementById('custSize')) document.getElementById('custSize').value = '';
       if (document.getElementById('custCategory')) document.getElementById('custCategory').value = c.category || '';
 
     // Financials Fill (Plan 1, 2, 3)
@@ -9286,6 +9275,38 @@ db.collection('customers').onSnapshot(snap => {
           if (document.getElementById('owner1Placeholder')) document.getElementById('owner1Placeholder').style.display = 'none';
         }
 
+        // Owner 1 Thumb & Fingerprints Restore (Taake Edit par fingerprint delete na ho)
+        if (o1.fingerprints && Object.keys(o1.fingerprints).length > 0) {
+          window.ownerFingersData = JSON.parse(JSON.stringify(o1.fingerprints));
+          Object.keys(window.ownerFingersData).forEach(fKey => {
+            const fData = window.ownerFingersData[fKey];
+            if (fData && fData.image) {
+              const fImg = document.getElementById(fKey + 'Img') || document.getElementById(fKey + 'ThumbImg');
+              const fPh = document.getElementById(fKey + 'Placeholder') || document.getElementById(fKey + 'ThumbPlaceholder');
+              const fSt = document.getElementById(fKey + 'Status') || document.getElementById(fKey + 'ThumbStatus');
+              if (fImg) { fImg.src = fData.image; fImg.style.display = 'block'; }
+              if (fPh) fPh.style.display = 'none';
+              if (fSt) fSt.innerHTML = '<span style="color:#16a34a; font-weight:800; font-size:10.5px;"><i class="fa-solid fa-circle-check"></i> Scanned</span>';
+            }
+          });
+        }
+        if (o1.thumb) {
+          owner1ThumbBase64 = o1.thumb;
+          if (!window.ownerFingersData['o1_r_thumb']) {
+            window.ownerFingersData['o1_r_thumb'] = {
+              image: o1.thumb,
+              template: o1.thumbTemplate || '',
+              label: 'Right Thumb'
+            };
+            const rtImg = document.getElementById('o1_r_thumbImg');
+            const rtPh = document.getElementById('o1_r_thumbPlaceholder');
+            const rtSt = document.getElementById('o1_r_thumbStatus');
+            if (rtImg) { rtImg.src = o1.thumb; rtImg.style.display = 'block'; }
+            if (rtPh) rtPh.style.display = 'none';
+            if (rtSt) rtSt.innerHTML = '<span style="color:#16a34a; font-weight:800; font-size:10.5px;"><i class="fa-solid fa-circle-check"></i> Scanned</span>';
+          }
+        }
+
         if (o1.nominee) {
           if (document.getElementById('cust1NomineeName')) document.getElementById('cust1NomineeName').value = o1.nominee.name !== 'N/A' ? o1.nominee.name : '';
           if (document.getElementById('cust1NomineeRelation')) document.getElementById('cust1NomineeRelation').value = o1.nominee.relation !== 'N/A' ? o1.nominee.relation : '';
@@ -9313,6 +9334,16 @@ db.collection('customers').onSnapshot(snap => {
           if (document.getElementById('owner2Placeholder')) document.getElementById('owner2Placeholder').style.display = 'none';
         }
 
+        if (o2.thumb) {
+          owner2ThumbBase64 = o2.thumb;
+          const o2tImg = document.getElementById('owner2ThumbImg');
+          const o2tPh = document.getElementById('owner2ThumbPlaceholder');
+          const o2tSt = document.getElementById('owner2ThumbStatus');
+          if (o2tImg) { o2tImg.src = o2.thumb; o2tImg.style.display = 'block'; }
+          if (o2tPh) o2tPh.style.display = 'none';
+          if (o2tSt) o2tSt.innerHTML = '<span style="color:#16a34a; font-weight:800;"><i class="fa-solid fa-circle-check"></i> Scanned</span>';
+        }
+
         if (o2.nominee) {
           if (document.getElementById('cust2NomineeName')) document.getElementById('cust2NomineeName').value = o2.nominee.name !== 'N/A' ? o2.nominee.name : '';
           if (document.getElementById('cust2NomineeRelation')) document.getElementById('cust2NomineeRelation').value = o2.nominee.relation !== 'N/A' ? o2.nominee.relation : '';
@@ -9330,6 +9361,33 @@ db.collection('customers').onSnapshot(snap => {
         if (document.getElementById('prevOwnerCnic')) document.getElementById('prevOwnerCnic').value = tr.previousOwnerCnic || '';
         if (document.getElementById('prevOwnerMobile')) document.getElementById('prevOwnerMobile').value = tr.previousOwnerMobile || '';
         if (document.getElementById('transferRemarks')) document.getElementById('transferRemarks').value = tr.transferRemarks || '';
+        if (tr.previousOwnerThumb) {
+          prevOwnerThumbBase64 = tr.previousOwnerThumb;
+          const ptImg = document.getElementById('prevOwnerThumbImg');
+          const ptPh = document.getElementById('prevOwnerThumbPlaceholder');
+          const ptSt = document.getElementById('prevOwnerThumbStatus');
+          if (ptImg) { ptImg.src = tr.previousOwnerThumb; ptImg.style.display = 'block'; }
+          if (ptPh) ptPh.style.display = 'none';
+          if (ptSt) ptSt.innerHTML = '<span style="color:#16a34a; font-weight:800;"><i class="fa-solid fa-circle-check"></i> Scanned</span>';
+        }
+      }
+
+      // Uploaded Documents Restore (Taake Edit par CNIC / Slips delete na hon)
+      if (c.documents) {
+        uploadedDocs = {
+          cnic: c.documents.cnic || '',
+          payment: c.documents.payment || '',
+          other: c.documents.other || ''
+        };
+        if (uploadedDocs.cnic && document.getElementById('cnicDocStatus')) {
+          document.getElementById('cnicDocStatus').innerHTML = '<span style="color:#16a34a; font-weight:700;"><i class="fa-solid fa-check"></i> Uploaded</span>';
+        }
+        if (uploadedDocs.payment && document.getElementById('paymentDocStatus')) {
+          document.getElementById('paymentDocStatus').innerHTML = '<span style="color:#16a34a; font-weight:700;"><i class="fa-solid fa-check"></i> Uploaded</span>';
+        }
+        if (uploadedDocs.other && document.getElementById('otherDocStatus')) {
+          document.getElementById('otherDocStatus').innerHTML = '<span style="color:#16a34a; font-weight:700;"><i class="fa-solid fa-check"></i> Uploaded</span>';
+        }
       }
 
       openAndSwitch('customerSubmenu', 'navCustomerParent', 'addCustomer', 'subAddCustomer');
@@ -11258,47 +11316,70 @@ openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'addOfficeExpense', 'subAd
     }
 
    // =========================================================================
-    // COMPLETE MASTER DATABASE BACKUP & CLOUD RESTORE ENGINE (ALL MODULES)
+    // COMPLETE MASTER DATABASE BACKUP & CLOUD RESTORE ENGINE (PHOTOS + DOCS + ALL)
     // =========================================================================
+    const MASTER_BACKUP_COLLECTIONS = [
+      'projects',
+      'flats',
+      'customers',
+      'purchases',
+      'payments',
+      'cash_vouchers',
+      'accounts_directory',
+      'site_expenses',
+      'office_expenses',
+      'office_cash_in',
+      'site_expense_categories',
+      'office_expense_categories',
+      'system_staff',
+      'app_settings'
+    ];
+
     async function exportCompleteDatabase() {
       const btn = document.getElementById('btnExportDb');
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Reading Cloud Data...';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Packing Data, Photos & Docs...';
       }
 
       try {
-        // Tamam 11 modules ka live data Firestore cloud se fetch karna
-        const collections = [
-          'projects',
-          'flats',
-          'customers',
-          'purchases',
-          'payments',
-          'cash_vouchers',
-          'accounts_directory',
-          'site_expenses',
-          'office_expenses',
-          'system_staff',
-          'app_settings'
-        ];
-
         const backupData = {
           exportDate: new Date().toISOString(),
-          version: "2.0-Enterprise",
+          version: "3.0-Full-Media-Enterprise",
           system: "BILLAL HEIGHTS - Bilal Heights Master Backup",
-          data: {}
+          data: {},
+          localCache: {
+            registeredThumbTemplates: JSON.parse(localStorage.getItem('registeredThumbTemplates') || '{}'),
+            theme: localStorage.getItem('estate_erp_theme') || 'theme-blue'
+          }
         };
 
-        for (const col of collections) {
+        let totalRecords = 0;
+        let totalPhotos = 0;
+        let totalDocs = 0;
+        let totalThumbs = 0;
+
+        for (const col of MASTER_BACKUP_COLLECTIONS) {
           const snap = await db.collection(col).get();
           backupData.data[col] = [];
           snap.forEach(doc => {
-            backupData.data[col].push({ id: doc.id, ...doc.data() });
+            const d = doc.data();
+            backupData.data[col].push({ id: doc.id, ...d });
+            totalRecords++;
+
+            if (col === 'customers') {
+              if (d.firstOwner?.photo) totalPhotos++;
+              if (d.secondOwner?.photo) totalPhotos++;
+              if (d.firstOwner?.thumb || (d.firstOwner?.fingerprints && Object.keys(d.firstOwner.fingerprints).length > 0)) totalThumbs++;
+              if (d.secondOwner?.thumb) totalThumbs++;
+              if (d.documents?.cnic) totalDocs++;
+              if (d.documents?.payment) totalDocs++;
+              if (d.documents?.other) totalDocs++;
+            }
           });
         }
 
-        // Complete JSON File download trigger karna
+        // Complete Single Source JSON File Download
         const jsonStr = JSON.stringify(backupData, null, 2);
         const blob = new Blob([jsonStr], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -11310,14 +11391,15 @@ openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'addOfficeExpense', 'subAd
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
 
         const statusEl = document.getElementById('backupStatusText');
         if (statusEl) {
-          statusEl.innerHTML = `<span style="color:#16a34a; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Mukammal Master Backup Download Ho Gaya! (${new Date().toLocaleTimeString()})</span>`;
+          statusEl.innerHTML = `<span style="color:#16a34a; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Backup Ready! (${totalRecords} Records, ${totalPhotos} Photos, ${totalDocs} Docs, ${totalThumbs} Fingerprints) - ${new Date().toLocaleTimeString()}</span>`;
         }
 
         showCustomAlert(
-          "Tamam 11 modules ka mukammal data (Projects, Flats, Customers, Payments, Purchases, CPV/CRV, Accounts, Expenses, Staff aur Settings) kamiyabi se mehfooz ho chuka hai.",
+          `Mukammal Backup Ek Source File Mein Save Ho Gaya!\nTotal Records: ${totalRecords}\nCustomer Photos: ${totalPhotos}\nUploaded Documents: ${totalDocs}\nFingerprints / Thumbs: ${totalThumbs}\nSettings Logo & Stamp: Included`,
           "success",
           "Master Backup Saved"
         );
@@ -11331,7 +11413,36 @@ openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'addOfficeExpense', 'subAd
       }
     }
 
-    // File se data parh kar Cloud par Restore karne ka function
+    // Helper: JSON se wapis asli Firestore Timestamp aur clean object banana
+    function restoreSanitizeForFirestore(val) {
+      if (val === undefined) return undefined;
+      if (val === null || typeof val !== 'object') return val;
+
+      // JSON mein serialize hua Firestore Timestamp wapis asli Timestamp banayein
+      if (
+        (typeof val.seconds === 'number' && typeof val.nanoseconds === 'number' && Object.keys(val).length <= 2) ||
+        (typeof val._seconds === 'number' && typeof val._nanoseconds === 'number')
+      ) {
+        const sec = typeof val.seconds === 'number' ? val.seconds : val._seconds;
+        const nsec = typeof val.nanoseconds === 'number' ? val.nanoseconds : val._nanoseconds;
+        return new firebase.firestore.Timestamp(sec, nsec);
+      }
+
+      if (Array.isArray(val)) {
+        return val.map(item => restoreSanitizeForFirestore(item)).filter(item => item !== undefined);
+      }
+
+      const out = {};
+      Object.keys(val).forEach(k => {
+        const cleanVal = restoreSanitizeForFirestore(val[k]);
+        if (cleanVal !== undefined) {
+          out[k] = cleanVal;
+        }
+      });
+      return out;
+    }
+
+    // File se sara data (Tasveeron aur Documents samet) Cloud aur Software dono mein Automatic Restore karna
     async function restoreCompleteDatabase() {
       const fileInput = document.getElementById('restoreFileInput');
       const btn = document.getElementById('btnRestoreDb');
@@ -11342,76 +11453,140 @@ openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'addOfficeExpense', 'subAd
       }
 
       const file = fileInput.files[0];
-      if (!confirm("Kiya aap waqai is file se tamam data cloud par restore karna chahte hain? Mojooda cloud data update ho jayega.")) {
+      if (!confirm("Kiya aap waqai is backup file se tamam data, tasveerein aur documents Cloud aur Software dono mein restore karna chahte hain?")) {
         return;
       }
 
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Restoring to Cloud...';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Reading File...';
       }
 
       const reader = new FileReader();
       reader.onload = async function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          
-          // Data structure verify karna
           const dataObj = parsed.data || parsed;
-          const knownCollections = [
-            'projects', 'flats', 'customers', 'purchases', 'payments', 
-            'cash_vouchers', 'accounts_directory', 'site_expenses', 
-            'office_expenses', 'system_staff', 'app_settings'
-          ];
+
+          if (!dataObj || typeof dataObj !== 'object') {
+            throw new Error("Yeh file valid backup JSON file nahi hai.");
+          }
+
+          // Total records count calculate karna progress bar ke liye
+          let totalToRestore = 0;
+          MASTER_BACKUP_COLLECTIONS.forEach(col => {
+            let recs = dataObj[col];
+            if (!recs && col === 'site_expenses' && dataObj['siteExpenses']) recs = dataObj['siteExpenses'];
+            if (!recs && col === 'office_expenses' && dataObj['officeExpenses']) recs = dataObj['officeExpenses'];
+            if (Array.isArray(recs)) totalToRestore += recs.length;
+          });
+
+          if (totalToRestore === 0) {
+            throw new Error("Is backup file mein koi record mojood nahi hai.");
+          }
 
           let restoredCounts = 0;
+          let failedCounts = 0;
+          let restoredPhotos = 0;
+          let restoredDocs = 0;
+          let restoredThumbs = 0;
 
-          // Har collection ka data bari bari Firestore me write karna
-          for (const col of knownCollections) {
+          for (const col of MASTER_BACKUP_COLLECTIONS) {
             let records = dataObj[col];
-
-            // Agar purane backup format ka naam ho to match karein
-            if (!records) {
-              if (col === 'site_expenses' && dataObj['siteExpenses']) records = dataObj['siteExpenses'];
-              if (col === 'office_expenses' && dataObj['officeExpenses']) records = dataObj['officeExpenses'];
-            }
+            if (!records && col === 'site_expenses' && dataObj['siteExpenses']) records = dataObj['siteExpenses'];
+            if (!records && col === 'office_expenses' && dataObj['officeExpenses']) records = dataObj['officeExpenses'];
 
             if (Array.isArray(records) && records.length > 0) {
               for (const item of records) {
-                const docId = item.id;
-                const cleanItem = { ...item };
-                delete cleanItem.id; // ID field alag rakhte hain
+                try {
+                  const docId = item.id;
+                  const rawCopy = { ...item };
+                  delete rawCopy.id;
 
-                if (docId) {
-                  await db.collection(col).doc(docId).set(cleanItem, { merge: true });
-                } else {
-                  await db.collection(col).add(cleanItem);
+                  const cleanItem = restoreSanitizeForFirestore(rawCopy);
+
+                  if (docId) {
+                    await db.collection(col).doc(String(docId)).set(cleanItem, { merge: true });
+                  } else {
+                    await db.collection(col).add(cleanItem);
+                  }
+
+                  restoredCounts++;
+
+                  if (col === 'customers') {
+                    if (cleanItem.firstOwner?.photo) restoredPhotos++;
+                    if (cleanItem.secondOwner?.photo) restoredPhotos++;
+                    if (cleanItem.firstOwner?.thumb || (cleanItem.firstOwner?.fingerprints && Object.keys(cleanItem.firstOwner.fingerprints).length > 0)) restoredThumbs++;
+                    if (cleanItem.secondOwner?.thumb) restoredThumbs++;
+                    if (cleanItem.documents?.cnic) restoredDocs++;
+                    if (cleanItem.documents?.payment) restoredDocs++;
+                    if (cleanItem.documents?.other) restoredDocs++;
+
+                    // Biometric cache mein bhi customer templates sync karein
+                    if (cleanItem.firstOwner?.cnic && cleanItem.firstOwner?.fingerprints) {
+                      const cnicKey = cleanItem.firstOwner.cnic;
+                      Object.keys(cleanItem.firstOwner.fingerprints).forEach(fk => {
+                        const fp = cleanItem.firstOwner.fingerprints[fk];
+                        if (fp && fp.template) {
+                          window.registeredThumbTemplates[cnicKey + '_' + fk] = {
+                            template: fp.template,
+                            image: fp.image || '',
+                            key: fk,
+                            label: fp.label || fk
+                          };
+                        }
+                      });
+                    }
+                  }
+
+                  if (btn) {
+                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Cloud Syncing (${restoredCounts}/${totalToRestore})...`;
+                  }
+                } catch (docErr) {
+                  console.error(`Record restore error (${col}/${item.id}):`, docErr);
+                  failedCounts++;
                 }
-                restoredCounts++;
               }
             }
           }
 
+          // Local Cache (Biometric Templates & ERP Theme) bhi restore karein
+          if (parsed.localCache) {
+            if (parsed.localCache.registeredThumbTemplates) {
+              window.registeredThumbTemplates = {
+                ...window.registeredThumbTemplates,
+                ...parsed.localCache.registeredThumbTemplates
+              };
+            }
+            if (parsed.localCache.theme) {
+              applyERPTheme(parsed.localCache.theme, true);
+            }
+          }
+          localStorage.setItem('registeredThumbTemplates', JSON.stringify(window.registeredThumbTemplates || {}));
+
+          // Software ka sara UI, Settings, Logo, Stamp, Photos aur Documents foran refresh karein
+          await loadSettingsFromDatabase();
+          if (typeof renderCategoryChips === 'function') renderCategoryChips();
+          if (typeof renderCustomerDocsArchive === 'function') renderCustomerDocsArchive();
+          if (typeof filterCustomersTable === 'function') filterCustomersTable();
+          if (typeof filterFlatsTable === 'function') filterFlatsTable();
+          if (typeof updateDashboardChartsAndStats === 'function') updateDashboardChartsAndStats();
+
           fileInput.value = '';
+          const statusEl = document.getElementById('backupStatusText');
+          if (statusEl) {
+            statusEl.innerHTML = `<span style="color:#16a34a; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Restore Mukammal! (${restoredCounts} Records Cloud aur Software mein wapis aa gaye)</span>`;
+          }
+
+          const netMsg = navigator.onLine
+            ? "Cloud (Firestore) aur Software dono mein sara data foran shift ho chuka hai."
+            : "Software mein sara data aa gaya hai aur internet on hote hi Cloud par auto-sync ho jayega.";
+
           showCustomAlert(
-            `Kamiyabi! Kul ${restoredCounts} records cloud par kamiyabi se restore aur update ho chuke hain. System bilkul up-to-date hai.`,
+            `${netMsg}\nRestored Records: ${restoredCounts}\nCustomer Photos: ${restoredPhotos}\nUploaded Documents: ${restoredDocs}\nFingerprints / Thumbs: ${restoredThumbs}${failedCounts > 0 ? '\nSkipped Errors: ' + failedCounts : ''}`,
             "success",
-            "Cloud Data Restored"
+            "Full Data, Photos & Docs Restored"
           );
-
-          // Screen ka sara data foran refresh karein
-          loadProjects();
-          loadFlats();
-          loadCustomers();
-          loadPurchaser();
-          loadPayments();
-          loadCashVouchers();
-          loadVendors();
-          loadSiteExpenses();
-          loadOfficeExpenses();
-          loadStaffUsers();
-          loadSettingsFromDatabase();
-
         } catch (err) {
           alert("File restore karne me masla aaya: " + err.message);
         } finally {
@@ -12670,7 +12845,7 @@ loadLicenseSettings();
       const flatObj = allFlatsData.find(f => (f.id && f.id === c.flatId) || (f.flatNo && String(f.flatNo).trim() === String(c.flatNo).trim()));
       const flatCategory = c.category || flatObj?.category || '';
 
-      // All 26 Clauses (Bold, Clear, Pure Black Text)
+      // All 26 Clauses Fallback (Agar Settings wala box khali ho to yeh use hoga)
       const all26Clauses = [
         `<b>1.</b> The name of the Project is to be "${compProject}" which is being constructed by ${compName} at Plot # SB-06, Survey 265 Anware Ibraheem, Near To Alfalah Police Station, Malir, Karachi.`,
         `<b>2.</b> All installments must be paid on the due dates specified in the agreed payment schedule.`,
@@ -12680,6 +12855,8 @@ loadLicenseSettings();
         `<b>6.</b> The demand notice of payment and all other correspondence will be dispatched by post on the address of the applicant given in the application form. The Company shall not be responsible for non-delivery of communication if the applicant does not notify change of address in advance.`,
         `<b>7.</b> The possession and ownership of the Unit shall remain with the Company until full payment including service charges for utilities and documentation etc. are made by the applicant.`,
         `<b>8.</b> The allottee shall not sell, transfer or assign his unit before 3 months after the start of work and without the prior written permission of the Company. The Company may allow such sale, transfer or assignment only upon payment of all outstanding dues from the allottee. The Company reserves the right to charge transfer fee for allowing such sale, transfer or assignment.`,
+        `In case of sale, purchase, or transfer of the builder file, the Allottee shall be bound to get his/her biometric clearance done from the builder office.`,
+        `In case of demise of the Allottee, the nominee shall be deemed to be the owner of the builder file.`,
         `<b>9.</b> The applicant shall make the payment of installments within the period specified in the demand notice. If the applicant fails to pay the dues within the period specified in the final notice, the allocation will be liable to cancellation as per clause (11) of this form.`,
         `<b>10.</b> In case of failure, on the part of applicant, to make payments within the prescribed period or after 7 days of FINAL NOTICE, the allocation/allotment will stand cancelled, the amount deposited by the applicant shall be refunded after the completion of this project or resale of the particular Unit. An amount equal to 10% of the total cost of the Unit agreed will be deducted from the refundable amount.`,
         `<b>11.</b> In case an applicant subsequently wishes to surrender his/her Unit or it stands cancelled on the basis of clause (11) above, the amount will be refunded after completion of this project and deduction of 10% of the total agreed price of the Unit will be made from the installment deposited by the applicant, being the service & establishment charges.`,
@@ -12700,9 +12877,26 @@ loadLicenseSettings();
         `<b>26.</b> I/We hereby declare that I/We have read the terms and conditions of Booking/Allocation in the project, printed in this application form and I/We accept the same. I/We further declare that I/We shall abide by the existing terms and conditions and those, which may be prescribed by company for the purchase of a apartment in this project further.`
       ];
 
-      // Helper: Render all 26 Clauses (Bold, Clear, Calculated Spacing to stop right above signatures)
-      const page2TermsHtml = all26Clauses.map(clause => `
-        <div style="margin-bottom: 2.5px; line-height: 1.33; color: #000000; font-size: 9.5px; font-weight: 700; text-align: justify;">
+      // Settings box (setLegalTermsText) se live Terms & Conditions uthana
+      const savedTermsRaw = document.getElementById('setLegalTermsText')?.value.trim() || '';
+      const clausesList = savedTermsRaw
+        ? savedTermsRaw.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+            const safeLine = line.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return safeLine
+              .replace(/^(\d+\.)\s*/, '<b>$1</b> ')
+              .replace(/\(([a-f])\)/g, '<b>($1)</b>');
+          })
+        : all26Clauses;
+
+      // Auto Font-Size adjustment (ExtraBold & Dark Black for crisp printing)
+      const totalTermsChars = clausesList.join(' ').length;
+      const termFontSize = totalTermsChars > 5800 ? '9px' : '9.5px';
+      const termLineHeight = totalTermsChars > 5800 ? '1.28' : '1.33';
+      const termMargin = totalTermsChars > 5800 ? '2px' : '2.5px';
+
+      // Helper: Render all Clauses (ExtraBold, Pure Black, Clean Spacing)
+      const page2TermsHtml = clausesList.map(clause => `
+        <div style="margin-bottom: ${termMargin}; line-height: ${termLineHeight}; color: #000000; font-size: ${termFontSize}; font-weight: 800; font-family: Arial, Helvetica, sans-serif; text-align: justify;">
           ${clause}
         </div>
       `).join('');
@@ -12716,19 +12910,19 @@ loadLicenseSettings();
               <div style="display: flex; gap: 10px; align-items: flex-start;">
                 <div style="display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;">
                   <div style="width: 50px; height: 54px; border-radius: 6px; border: 1.5px solid ${theme.primary}; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o1.photo ? `<img src="${o1.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:8px; color:#94a3b8; font-weight:700;">PHOTO</div>`}
+                    ${o1.photo ? `<img src="${o1.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:8px; color:#000000; font-weight:800;">PHOTO</div>`}
                   </div>
                   <div style="width: 50px; height: 44px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o1.thumb ? `<img src="${o1.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:20px; color:#94a3b8;"></i>`}
+                    ${o1.thumb ? `<img src="${o1.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:20px; color:#475569;"></i>`}
                   </div>
                 </div>
                 <div style="flex: 1; min-width: 0; word-break: break-word;">
-                  <div style="font-size: 9px; font-weight: 800; color: ${theme.primary}; text-transform: uppercase;">OWNER 1 (PARTNER 1):</div>
-                  <div style="font-size: 11.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-top: 1px;">${o1.name || 'Allottee Name'}</div>
-                  <div style="font-size: 9.5px; color: #334155; font-weight: 600;">S/O: <b>${o1.fatherHusband || '-'}</b></div>
-                  <div style="font-size: 9.5px; color: #334155; font-weight: 600;">CNIC: <b>${o1.cnic || '-'}</b> | Ph: <b>${o1.mobile || '-'}</b></div>
-                  <div style="font-size: 9px; color: #64748b; line-height: 1.25;">Address: ${o1.address || '-'}</div>
-                  <div style="font-size: 8.5px; color: #0f172a; margin-top: 3px; background: #ffffff; padding: 2px 5px; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: 600;">
+                  <div style="font-size: 9.5px; font-weight: 800; color: #000000; text-transform: uppercase;">OWNER 1 (PARTNER 1):</div>
+                  <div style="font-size: 11.5px; font-weight: 800; color: #000000; text-transform: uppercase; margin-top: 1px;">${o1.name || 'Allottee Name'}</div>
+                  <div style="font-size: 9.5px; color: #000000; font-weight: 700;">S/O: <b>${o1.fatherHusband || '-'}</b></div>
+                  <div style="font-size: 9.5px; color: #000000; font-weight: 700;">CNIC: <b>${o1.cnic || '-'}</b> | Ph: <b>${o1.mobile || '-'}</b></div>
+                  <div style="font-size: 9px; color: #000000; font-weight: 700; line-height: 1.25;">Address: ${o1.address || '-'}</div>
+                  <div style="font-size: 8.5px; color: #000000; margin-top: 3px; background: #ffffff; padding: 2px 5px; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: 700;">
                     <b>Next of Kin:</b> ${o1.nominee?.name && o1.nominee.name !== 'N/A' ? `${o1.nominee.name} (${o1.nominee.relation || 'Nominee'}) - CNIC: ${o1.nominee.cnic || '-'}` : 'N/A'}
                   </div>
                 </div>
@@ -12740,19 +12934,19 @@ loadLicenseSettings();
               <div style="display: flex; gap: 10px; align-items: flex-start;">
                 <div style="display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;">
                   <div style="width: 50px; height: 54px; border-radius: 6px; border: 1.5px solid ${theme.primary}; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o2.photo ? `<img src="${o2.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:8px; color:#94a3b8; font-weight:700;">PHOTO</div>`}
+                    ${o2.photo ? `<img src="${o2.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:8px; color:#000000; font-weight:800;">PHOTO</div>`}
                   </div>
                   <div style="width: 50px; height: 44px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o2.thumb ? `<img src="${o2.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:20px; color:#94a3b8;"></i>`}
+                    ${o2.thumb ? `<img src="${o2.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:20px; color:#475569;"></i>`}
                   </div>
                 </div>
                 <div style="flex: 1; min-width: 0; word-break: break-word;">
-                  <div style="font-size: 9px; font-weight: 800; color: ${theme.primary}; text-transform: uppercase;">OWNER 2 (PARTNER 2):</div>
-                  <div style="font-size: 11.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-top: 1px;">${o2.name || 'Partner Name'}</div>
-                  <div style="font-size: 9.5px; color: #334155; font-weight: 600;">S/O: <b>${o2.fatherHusband || '-'}</b></div>
-                  <div style="font-size: 9.5px; color: #334155; font-weight: 600;">CNIC: <b>${o2.cnic || '-'}</b> | Ph: <b>${o2.mobile || '-'}</b></div>
-                  <div style="font-size: 9px; color: #64748b; line-height: 1.25;">Address: ${o2.address || o1.address || '-'}</div>
-                  <div style="font-size: 8.5px; color: #0f172a; margin-top: 3px; background: #ffffff; padding: 2px 5px; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: 600;">
+                  <div style="font-size: 9.5px; font-weight: 800; color: #000000; text-transform: uppercase;">OWNER 2 (PARTNER 2):</div>
+                  <div style="font-size: 11.5px; font-weight: 800; color: #000000; text-transform: uppercase; margin-top: 1px;">${o2.name || 'Partner Name'}</div>
+                  <div style="font-size: 9.5px; color: #000000; font-weight: 700;">S/O: <b>${o2.fatherHusband || '-'}</b></div>
+                  <div style="font-size: 9.5px; color: #000000; font-weight: 700;">CNIC: <b>${o2.cnic || '-'}</b> | Ph: <b>${o2.mobile || '-'}</b></div>
+                  <div style="font-size: 9px; color: #000000; font-weight: 700; line-height: 1.25;">Address: ${o2.address || o1.address || '-'}</div>
+                  <div style="font-size: 8.5px; color: #000000; margin-top: 3px; background: #ffffff; padding: 2px 5px; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: 700;">
                     <b>Next of Kin:</b> ${o2.nominee?.name && o2.nominee.name !== 'N/A' ? `${o2.nominee.name} (${o2.nominee.relation || 'Nominee'}) - CNIC: ${o2.nominee.cnic || '-'}` : 'N/A'}
                   </div>
                 </div>
@@ -12767,58 +12961,58 @@ loadLicenseSettings();
               <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
                 <div style="text-align: center; flex-shrink: 0;">
                   <div style="width: 60px; height: 66px; border-radius: 6px; border: 1.5px solid ${theme.primary}; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o1.photo ? `<img src="${o1.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:9px; color:#94a3b8; font-weight:700;">PHOTO</div>`}
+                    ${o1.photo ? `<img src="${o1.photo}" style="width:100%; height:100%; object-fit:cover;" alt="Photo" />` : `<div style="font-size:9px; color:#000000; font-weight:800;">PHOTO</div>`}
                   </div>
-                  <small style="font-size: 8px; font-weight: 700; color: #475569; display: block; margin-top: 2px;">Allottee Photo</small>
+                  <small style="font-size: 8px; font-weight: 800; color: #000000; display: block; margin-top: 2px;">Allottee Photo</small>
                 </div>
                 <div style="text-align: center; flex-shrink: 0;">
                   <div style="width: 60px; height: 66px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o1.thumb ? `<img src="${o1.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:26px; color:#94a3b8;"></i>`}
+                    ${o1.thumb ? `<img src="${o1.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:26px; color:#475569;"></i>`}
                   </div>
-                  <small style="font-size: 8px; font-weight: 700; color: #166534; display: block; margin-top: 2px;">Verified Thumb</small>
+                  <small style="font-size: 8px; font-weight: 800; color: #166534; display: block; margin-top: 2px;">Verified Thumb</small>
                 </div>
               </div>
               <div style="word-break: break-word;">
-                <div style="font-size: 10px; font-weight: 800; color: #0f172a; margin-bottom: 1px; text-transform: uppercase; border-bottom: 1.5px solid ${theme.primary}; display: inline-block; padding-bottom: 1px;">ALLOTTEE INFORMATION:</div>
-                <div style="font-size: 13.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-top: 2px;">${o1.name || 'Allottee Name'}</div>
-                <div style="font-size: 10px; color: #334155; font-weight: 600; margin-top: 1px;">S/O, W/O: <b>${o1.fatherHusband || '-'}</b></div>
-                <div style="font-size: 10px; color: #334155; font-weight: 600;">CNIC: <b>${o1.cnic || '-'}</b> | Phone: <b>${o1.mobile || '-'}</b></div>
-                <div style="font-size: 9.5px; color: #64748b; margin-top: 1px; line-height: 1.25;">Address: ${o1.address || '-'}</div>
+                <div style="font-size: 10px; font-weight: 800; color: #000000; margin-bottom: 1px; text-transform: uppercase; border-bottom: 1.5px solid #000000; display: inline-block; padding-bottom: 1px;">ALLOTTEE INFORMATION:</div>
+                <div style="font-size: 13.5px; font-weight: 800; color: #000000; text-transform: uppercase; margin-top: 2px;">${o1.name || 'Allottee Name'}</div>
+                <div style="font-size: 10px; color: #000000; font-weight: 700; margin-top: 1px;">S/O, W/O: <b>${o1.fatherHusband || '-'}</b></div>
+                <div style="font-size: 10px; color: #000000; font-weight: 700;">CNIC: <b>${o1.cnic || '-'}</b> | Phone: <b>${o1.mobile || '-'}</b></div>
+                <div style="font-size: 9.5px; color: #000000; font-weight: 700; margin-top: 1px; line-height: 1.25;">Address: ${o1.address || '-'}</div>
                 
-                <div style="font-size: 10px; color: #0f172a; margin-top: 3px; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid ${theme.primary}; padding: 3px 8px; border-radius: 4px; font-weight: 600;">
+                <div style="font-size: 10px; color: #000000; margin-top: 3px; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid #000000; padding: 3px 8px; border-radius: 4px; font-weight: 700;">
                   <b>Next of Kin (Nominee):</b> ${o1.nominee?.name && o1.nominee.name !== 'N/A' ? `${o1.nominee.name} ${o1.nominee.relation && o1.nominee.relation !== 'N/A' ? `(${o1.nominee.relation})` : ''} - CNIC: ${o1.nominee.cnic || 'N/A'}` : 'N/A'}
                 </div>
 
-                <div style="font-size: 9.5px; color: ${theme.primary}; font-weight: 700; margin-top: 3px;">Ownership: ${c.ownershipType || 'Single Owner'}</div>
+                <div style="font-size: 9.5px; color: #000000; font-weight: 800; margin-top: 3px;">Ownership: ${c.ownershipType || 'Single Owner'}</div>
               </div>
             </div>
             <div style="width: 40%; text-align: right; box-sizing: border-box; word-break: break-word;">
-              <div style="font-size: 10px; font-weight: 800; color: #0f172a; margin-bottom: 1px; text-transform: uppercase; border-bottom: 1.5px solid ${theme.primary}; display: inline-block; padding-bottom: 1px;">PROJECT AUTHORITY:</div>
-              <div style="font-size: 13.5px; font-weight: 800; color: ${theme.primary}; margin-top: 2px;">${compProject}</div>
-              <div style="font-size: 10px; color: #475569; margin-top: 2px; line-height: 1.3;">${compAddress}</div>
-              <div style="font-size: 10px; color: #475569; margin-top: 1px;">Tel: ${compPhone}</div>
-              <div style="margin-top: 8px; font-size: 10.5px; font-weight: 700; color: #0f172a;">
-                Date: <span style="font-weight: 600; color: #475569;">${todayDate}</span>
+              <div style="font-size: 10px; font-weight: 800; color: #000000; margin-bottom: 1px; text-transform: uppercase; border-bottom: 1.5px solid #000000; display: inline-block; padding-bottom: 1px;">PROJECT AUTHORITY:</div>
+              <div style="font-size: 13.5px; font-weight: 800; color: #000000; margin-top: 2px;">${compProject}</div>
+              <div style="font-size: 10px; color: #000000; font-weight: 700; margin-top: 2px; line-height: 1.3;">${compAddress}</div>
+              <div style="font-size: 10px; color: #000000; font-weight: 700; margin-top: 1px;">Tel: ${compPhone}</div>
+              <div style="margin-top: 8px; font-size: 10.5px; font-weight: 800; color: #000000;">
+                Date: <span style="font-weight: 800; color: #000000;">${todayDate}</span>
               </div>
             </div>
           </div>
         `;
       }
 
-      // Page 1 Bottom: Customer Signature
+      // Page 1 Bottom: Applicant Signature
       let page1SignaturesHtml = '';
       if (isJoint) {
         page1SignaturesHtml = `
           <div style="padding: 0 24px 20px 24px; display: flex; justify-content: flex-end; gap: 30px; align-items: flex-end; width: 100%; box-sizing: border-box;">
             <div style="text-align: center; width: 160px;">
               <div style="height: 30px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10px; font-weight: 800; color: #0f172a; text-transform: uppercase;">OWNER 1 SIGNATURE</div>
-              <div style="font-size: 8.5px; color: #64748b;">(${o1.name || 'Partner 1'})</div>
+              <div style="border-top: 1.5px solid #000000; padding-top: 4px; font-size: 10px; font-weight: 800; color: #000000; text-transform: uppercase;">APPLICANT 1 SIGNATURE</div>
+              <div style="font-size: 8.5px; color: #000000; font-weight: 700;">(${o1.name || 'Partner 1'})</div>
             </div>
             <div style="text-align: center; width: 160px;">
               <div style="height: 30px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10px; font-weight: 800; color: #0f172a; text-transform: uppercase;">OWNER 2 SIGNATURE</div>
-              <div style="font-size: 8.5px; color: #64748b;">(${o2.name || 'Partner 2'})</div>
+              <div style="border-top: 1.5px solid #000000; padding-top: 4px; font-size: 10px; font-weight: 800; color: #000000; text-transform: uppercase;">APPLICANT 2 SIGNATURE</div>
+              <div style="font-size: 8.5px; color: #000000; font-weight: 700;">(${o2.name || 'Partner 2'})</div>
             </div>
           </div>
         `;
@@ -12827,8 +13021,8 @@ loadLicenseSettings();
           <div style="padding: 0 24px 20px 24px; display: flex; justify-content: flex-end; align-items: flex-end; width: 100%; box-sizing: border-box;">
             <div style="text-align: center; width: 220px;">
               <div style="height: 30px;"></div>
-              <div style="border-top: 1.5px solid #0f172a; padding-top: 4px; font-size: 10.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
-                CUSTOMER SIGNATURE
+              <div style="border-top: 1.5px solid #000000; padding-top: 4px; font-size: 10.5px; font-weight: 800; color: #000000; text-transform: uppercase; letter-spacing: 0.5px;">
+                APPLICANT SIGNATURE
               </div>
             </div>
           </div>
@@ -12907,40 +13101,40 @@ loadLicenseSettings();
             <!-- Body Content -->
             <div style="padding: 6px 24px 4px 24px; box-sizing: border-box; width: 100%;">
               
-              <!-- Center Application Form Title -->
+              <!-- Center Application Form Title (Dark/Black Background) -->
               <div style="text-align: center; margin: 6px 0 6px 0;">
-                <span style="display: inline-block; font-size: 13px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: ${theme.primary}; background: ${theme.secondaryLight || '#eff6ff'}; border: 1.5px solid ${theme.secondary || '#bfdbfe'}; padding: 4px 22px; border-radius: 20px;">
+                <span style="display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #ffffff; background: #1e293b; border: 1.5px solid #0f172a; padding: 5px 24px; border-radius: 20px;">
                   Application Form
                 </span>
               </div>
 
               ${isJoint ? `
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 6px; width: 100%; box-sizing: border-box;">
-                  <div style="font-size: 10px; color: #334155; font-weight: 600;">
-                    Project: <b style="color:${theme.primary};">${compProject}</b> | Head Office: ${compAddress} | Tel: <b>${compPhone}</b>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #000000; padding-bottom: 4px; margin-bottom: 6px; width: 100%; box-sizing: border-box;">
+                  <div style="font-size: 10px; color: #000000; font-weight: 700;">
+                    Project: <b style="color:#000000;">${compProject}</b> | Head Office: ${compAddress} | Tel: <b>${compPhone}</b>
                   </div>
-                  <div style="font-size: 10px; font-weight: 700; color: #0f172a;">
-                    Date: <span style="font-weight: 600; color: #475569;">${todayDate}</span>
+                  <div style="font-size: 10px; font-weight: 800; color: #000000;">
+                    Date: <span style="font-weight: 800; color: #000000;">${todayDate}</span>
                   </div>
                 </div>
               ` : ''}
 
               ${ownersDetailsHtml}
 
-              <!-- Property Allocation Strip (Shifted Down with Margin) -->
-              <div style="margin-top: 18px; margin-bottom: 10px; background: #eff6ff; border: 1.5px solid #bfdbfe; border-left: 5px solid ${theme.primary}; border-radius: 8px; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box;">
-                <div style="font-size: 10.5px; color: #0f172a; min-width: 0; line-height: 1.4; font-weight: 600;">
-                  <b>PROJECT:</b> <span style="font-weight: 800; color: ${theme.primary};">${compProject}</span> &nbsp;|&nbsp;
-                  <b>FLAT NO:</b> <span style="font-weight: 900; color: ${theme.primary}; font-size: 12px;">${c.flatNo || '-'}</span> &nbsp;|&nbsp;
-                  <b>FLOOR:</b> <span style="font-weight: 700; color: #0f172a;">${c.floor || '-'}</span> &nbsp;|&nbsp;
-                  <b>UNIT SIZE:</b> <span style="font-weight: 800; color: #0d47a1;">${flatCategory ? flatCategory + ' - ' : ''}${c.size ? c.size + (String(c.size).includes('Sq') ? '' : ' Sq. Ft') : '-'}</span>
+              <!-- Property Allocation Strip -->
+              <div style="margin-top: 16px; margin-bottom: 10px; background: #eff6ff; border: 1.5px solid #94a3b8; border-left: 5px solid #1e293b; border-radius: 8px; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box;">
+                <div style="font-size: 10.5px; color: #000000; min-width: 0; line-height: 1.4; font-weight: 700;">
+                  <b>PROJECT:</b> <span style="font-weight: 800; color: #000000;">${compProject}</span> &nbsp;|&nbsp;
+                  <b>FLAT NO:</b> <span style="font-weight: 800; color: #000000; font-size: 12px;">${c.flatNo || '-'}</span> &nbsp;|&nbsp;
+                  <b>FLOOR:</b> <span style="font-weight: 800; color: #000000;">${c.floor || '-'}</span> &nbsp;|&nbsp;
+                  <b>TYPE:</b> <span style="font-weight: 800; color: #0d47a1;">${flatCategory || '-'}</span>
                 </div>
-                <div style="font-size: 10.5px; color: #0f172a; flex-shrink: 0;">
-                  <b>TOTAL AGREED PRICE:</b> <span style="font-weight: 900; color: ${theme.primary}; font-size: 12.5px;">Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</span>
+                <div style="font-size: 10.5px; color: #000000; flex-shrink: 0; font-weight: 700;">
+                  <b>TOTAL AGREED PRICE:</b> <span style="font-weight: 800; color: #000000; font-size: 12.5px;">Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</span>
                 </div>
               </div>
 
-              <!-- Deal Financials Table -->
+              <!-- Deal Financials Table (Bold & Dark Text) -->
               <div style="margin-top: 2px; width: 100%; box-sizing: border-box;">
                 ${(() => {
                   const scheme = fin.planScheme || 'Plan1';
@@ -12949,7 +13143,7 @@ loadLicenseSettings();
                     const qPerQuarter = Math.round(qTotal / 8);
 
                     return `
-                      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 4px; font-size: 9.5px; box-sizing: border-box;">
+                      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 4px; font-size: 9.8px; box-sizing: border-box;">
                         <thead>
                           <tr style="background: ${theme.primary}; color: #ffffff;">
                             <th style="padding: 4px 8px; text-align: left; width: 50%; border: 1px solid ${theme.primary};">Plan 2: Stage / Milestone Description</th>
@@ -12958,13 +13152,13 @@ loadLicenseSettings();
                           </tr>
                         </thead>
                         <tbody>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; font-weight: 700; border: 1px solid #e2e8f0;">1. Booking Payment</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">10 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.downPayment || 0).toLocaleString()}</td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">2. Allocation Payment</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">5 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.allocation || 0).toLocaleString()}</td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">3. Confirmation Payment</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">5 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.confirmation || 0).toLocaleString()}</td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0; background: #f0fdf4;"><td style="padding: 3px 8px; color:#166534; font-weight: 700; border: 1px solid #e2e8f0;">4. 24 Months Installments (Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()}/Mo)</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 800; color: #166534;">40 %</td><td style="text-align: right; font-weight: 800; color:#166534; border: 1px solid #e2e8f0;">Rs. ${Number(fin.installmentsPool || 0).toLocaleString()}</td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0; background: #f0f9ff;"><td style="padding: 3px 8px; color:#0369a1; font-weight: 700; border: 1px solid #e2e8f0;">5. Quarterly Installments (Rs. ${qPerQuarter.toLocaleString()}/Quarter)</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 800; color:#0369a1;">10 %</td><td style="text-align: right; font-weight: 800; color:#0369a1; border: 1px solid #e2e8f0;">Rs. ${Number(fin.quarterly || 0).toLocaleString()}</td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">6. On Finishing</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">15 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.finishing || 0).toLocaleString()}</td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">7. On Possession</td><td style="text-align: center; border: 1px solid #e2e8f0; font-weight: 700;">15 %</td><td style="text-align: right; font-weight: 700; border: 1px solid #e2e8f0;">Rs. ${Number(fin.possession || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3.5px 8px; font-weight: 700; color: #000000; border: 1px solid #cbd5e1;">1. Booking Payment</td><td style="text-align: center; border: 1px solid #cbd5e1; font-weight: 800; color: #000000;">10 %</td><td style="text-align: right; font-weight: 800; color: #000000; border: 1px solid #cbd5e1;">Rs. ${Number(fin.downPayment || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3.5px 8px; font-weight: 700; color: #000000; border: 1px solid #cbd5e1;">2. Allocation Payment</td><td style="text-align: center; border: 1px solid #cbd5e1; font-weight: 800; color: #000000;">5 %</td><td style="text-align: right; font-weight: 800; color: #000000; border: 1px solid #cbd5e1;">Rs. ${Number(fin.allocation || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3.5px 8px; font-weight: 700; color: #000000; border: 1px solid #cbd5e1;">3. Confirmation Payment</td><td style="text-align: center; border: 1px solid #cbd5e1; font-weight: 800; color: #000000;">5 %</td><td style="text-align: right; font-weight: 800; color: #000000; border: 1px solid #cbd5e1;">Rs. ${Number(fin.confirmation || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1; background: #f0fdf4;"><td style="padding: 3.5px 8px; color:#14532d; font-weight: 800; border: 1px solid #cbd5e1;">4. 24 Months Installments (Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()}/Mo)</td><td style="text-align: center; border: 1px solid #cbd5e1; font-weight: 800; color: #14532d;">40 %</td><td style="text-align: right; font-weight: 800; color:#14532d; border: 1px solid #cbd5e1;">Rs. ${Number(fin.installmentsPool || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1; background: #f0f9ff;"><td style="padding: 3.5px 8px; color:#0c4a6e; font-weight: 800; border: 1px solid #cbd5e1;">5. Quarterly Installments (Rs. ${qPerQuarter.toLocaleString()}/Quarter)</td><td style="text-align: center; border: 1px solid #cbd5e1; font-weight: 800; color:#0c4a6e;">10 %</td><td style="text-align: right; font-weight: 800; color:#0c4a6e; border: 1px solid #cbd5e1;">Rs. ${Number(fin.quarterly || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3.5px 8px; font-weight: 700; color: #000000; border: 1px solid #cbd5e1;">6. On Finishing</td><td style="text-align: center; border: 1px solid #cbd5e1; font-weight: 800; color: #000000;">15 %</td><td style="text-align: right; font-weight: 800; color: #000000; border: 1px solid #cbd5e1;">Rs. ${Number(fin.finishing || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3.5px 8px; font-weight: 700; color: #000000; border: 1px solid #cbd5e1;">7. On Possession</td><td style="text-align: center; border: 1px solid #cbd5e1; font-weight: 800; color: #000000;">15 %</td><td style="text-align: right; font-weight: 800; color: #000000; border: 1px solid #cbd5e1;">Rs. ${Number(fin.possession || 0).toLocaleString()}</td></tr>
                         </tbody>
                       </table>
                     `;
@@ -12979,7 +13173,7 @@ loadLicenseSettings();
 
                     return `
                       <div style="width: 100%; box-sizing: border-box; margin-bottom: 4px;">
-                        <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9px; box-sizing: border-box;">
+                        <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9.5px; box-sizing: border-box;">
                           <thead>
                             <tr style="background: ${theme.primary}; color: #ffffff;">
                               <th style="padding: 4px 8px; text-align: center; width: 8%; border: 1px solid ${theme.primary};">#</th>
@@ -12989,35 +13183,31 @@ loadLicenseSettings();
                             </tr>
                           </thead>
                           <tbody>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">1</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700;">On Booking / Down Payment</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">At Booking</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.booking || fin.downPayment || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">2</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Allocation</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">30 Days</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.allocation || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">3</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Confirmation</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">60 Days</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.confirmation || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">4</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Start of Work</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Site Work</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.startWork || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0; background: #f0fdf4;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700; color:#166534;">5</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700; color: #166534;">Monthly Installment Schedule (${p3Duration} Months @ Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()} / Month)</td><td style="text-align:center; border: 1px solid #e2e8f0; font-weight:700; color:#166534;">Monthly</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 800; color: #166534;">Rs. ${Number(st.monthlyPool || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0; background: #f0f9ff;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700; color:#0284c7;">6</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700; color: #0284c7;">Quarterly Installments (${p3TotalQuarters} Quarters @ Rs. ${p3PerQuarter.toLocaleString()} / Quarter)</td><td style="text-align:center; border: 1px solid #e2e8f0; font-weight:700; color:#0284c7;">Quarterly</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 800; color: #0284c7;">Rs. ${Number(st.quarterly || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">7</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Excavation</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 7</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.excavation || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">8</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Foundation</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 8</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.foundation || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">9</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Plinth Level</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 9</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.plinth || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">10</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700;">On Slab Casting (7 Slabs @ Rs. ${perSlabRate.toLocaleString()} / Slab)</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 10</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.slabCasting || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">11</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Block Masonry</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 11</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.blockMasonry || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">12</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Plaster Work</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 12</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.plaster || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">13</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Electric Piping & Wiring</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 13</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.electricWork || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">14</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Plumbing & Sanitary Work</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 14</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.plumbingWork || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">15</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Colouring & Paint</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 15</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.colouring || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">16</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Flooring & Tiles</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 16</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.flooring || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:700;">17</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0;">On Finishing & Fittings</td><td style="text-align:center; border: 1px solid #e2e8f0; color:#475569;">Stage 17</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 700;">Rs. ${Number(st.finishing || 0).toLocaleString()}</td></tr>
-                            <tr style="border-bottom: 1px solid #e2e8f0; background: #faf5ff;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #e2e8f0; font-weight:800; color: ${theme.primary};">18</td><td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 800; color: ${theme.primary};">On Possession Handover</td><td style="text-align:center; border: 1px solid #e2e8f0; font-weight:800; color: ${theme.primary};">Possession</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #e2e8f0; font-weight: 800; color: ${theme.primary};">Rs. ${Number(st.possession || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">1</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Booking / Down Payment</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">At Booking</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.booking || fin.downPayment || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">2</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Allocation</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">30 Days</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.allocation || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">3</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Confirmation</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">60 Days</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.confirmation || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">4</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Start of Work</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Site Work</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.startWork || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1; background: #f0fdf4;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#14532d;">5</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #14532d;">Monthly Installment Schedule (${p3Duration} Months @ Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()} / Month)</td><td style="text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#14532d;">Monthly</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color: #14532d;">Rs. ${Number(st.monthlyPool || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1; background: #f0f9ff;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#0c4a6e;">6</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #0c4a6e;">Quarterly Installments (${p3TotalQuarters} Quarters @ Rs. ${p3PerQuarter.toLocaleString()} / Quarter)</td><td style="text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#0c4a6e;">Quarterly</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color: #0c4a6e;">Rs. ${Number(st.quarterly || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">7</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Excavation</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 7</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.excavation || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">8</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Foundation</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 8</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.foundation || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">9</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Plinth Level</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 9</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.plinth || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">10</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Slab Casting (7 Slabs @ Rs. ${perSlabRate.toLocaleString()} / Slab)</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 10</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.slabCasting || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">11</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Block Masonry</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 11</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.blockMasonry || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">12</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Plaster Work</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 12</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.plaster || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">13</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Electric Piping & Wiring</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 13</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.electricWork || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">14</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Plumbing & Sanitary Work</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 14</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.plumbingWork || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">15</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Colouring & Paint</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 15</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.colouring || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">16</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Flooring & Tiles</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 16</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.flooring || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">17</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Finishing & Fittings</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Stage 17</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.finishing || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1; background: #faf5ff;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color: #000000;">18</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #000000;">On Possession Handover</td><td style="text-align:center; border: 1px solid #cbd5e1; font-weight:800; color: #000000;">Possession</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color: #000000;">Rs. ${Number(st.possession || 0).toLocaleString()}</td></tr>
                           </tbody>
                         </table>
                       </div>
                     `;
-
-
-
-                    
                   } else {
                     return `
-                      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 4px; font-size: 9.5px; box-sizing: border-box;">
+                      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 4px; font-size: 9.8px; box-sizing: border-box;">
                         <thead>
                           <tr style="background: ${theme.primary}; color: #ffffff;">
                             <th style="padding: 4px 8px; text-align: left; width: 44%; border: 1px solid ${theme.primary};">Plan 1: Description</th>
@@ -13027,9 +13217,9 @@ loadLicenseSettings();
                           </tr>
                         </thead>
                         <tbody>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; color: #0f172a; font-weight: 700; border: 1px solid #e2e8f0;">Apartment Allocation (Flat ${c.flatNo || '-'})</td><td style="padding: 3px 8px; text-align: center; color: #475569; border: 1px solid #e2e8f0; font-weight: 600;">Floor: ${c.floor || 'Ground'} (${c.size || ''})</td><td style="padding: 3px 8px; text-align: right; color: #334155; border: 1px solid #e2e8f0; font-weight: 600;">Total Price</td><td style="padding: 3px 8px; text-align: right; font-weight: 800; color: #0f172a; border: 1px solid #e2e8f0;">Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; color: #334155; border: 1px solid #e2e8f0; font-weight: 600;">Booking / Down Payment</td><td style="padding: 3px 8px; text-align: center; color: #16a34a; font-weight: 700; border: 1px solid #e2e8f0;">Paid</td><td style="padding: 3px 8px; text-align: right; color: #16a34a; font-weight: 700; border: 1px solid #e2e8f0;">Initial</td><td style="padding: 3px 8px; text-align: right; font-weight: 700; color: #16a34a; border: 1px solid #e2e8f0;">Rs. ${Number(fin.downPayment || 0).toLocaleString()}</td></tr>
-                          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 3px 8px; color: #334155; border: 1px solid #e2e8f0; font-weight: 600;">Monthly Installment Schedule</td><td style="padding: 3px 8px; text-align: center; color: ${theme.primary}; font-weight: 700; border: 1px solid #e2e8f0;">${fin.durationMonths || 36} Months</td><td style="padding: 3px 8px; text-align: right; color: ${theme.primary}; font-weight: 700; border: 1px solid #e2e8f0;">Per Month</td><td style="padding: 3px 8px; text-align: right; font-weight: 800; color: ${theme.primary}; border: 1px solid #e2e8f0;">Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3.5px 8px; color: #000000; font-weight: 800; border: 1px solid #cbd5e1;">Apartment Allocation (Flat ${c.flatNo || '-'})</td><td style="padding: 3.5px 8px; text-align: center; color: #000000; border: 1px solid #cbd5e1; font-weight: 700;">Floor: ${c.floor || '-'} ${flatCategory ? '(' + flatCategory + ')' : ''}</td><td style="padding: 3.5px 8px; text-align: right; color: #000000; border: 1px solid #cbd5e1; font-weight: 700;">Total Price</td><td style="padding: 3.5px 8px; text-align: right; font-weight: 800; color: #000000; border: 1px solid #cbd5e1;">Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3.5px 8px; color: #000000; border: 1px solid #cbd5e1; font-weight: 700;">Booking / Down Payment</td><td style="padding: 3.5px 8px; text-align: center; color: #14532d; font-weight: 800; border: 1px solid #cbd5e1;">Paid</td><td style="padding: 3.5px 8px; text-align: right; color: #14532d; font-weight: 800; border: 1px solid #cbd5e1;">Initial</td><td style="padding: 3.5px 8px; text-align: right; font-weight: 800; color: #14532d; border: 1px solid #cbd5e1;">Rs. ${Number(fin.downPayment || 0).toLocaleString()}</td></tr>
+                          <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3.5px 8px; color: #000000; border: 1px solid #cbd5e1; font-weight: 700;">Monthly Installment Schedule</td><td style="padding: 3.5px 8px; text-align: center; color: #000000; font-weight: 800; border: 1px solid #cbd5e1;">${fin.durationMonths || 36} Months</td><td style="padding: 3.5px 8px; text-align: right; color: #000000; font-weight: 800; border: 1px solid #cbd5e1;">Per Month</td><td style="padding: 3.5px 8px; text-align: right; font-weight: 800; color: #000000; border: 1px solid #cbd5e1;">Rs. ${Number(fin.monthlyInstallment || 0).toLocaleString()}</td></tr>
                         </tbody>
                       </table>
                     `;
@@ -13040,7 +13230,7 @@ loadLicenseSettings();
               <!-- Total Ribbon -->
               <div style="display: flex; justify-content: flex-end; margin-top: 4px; margin-bottom: 6px; width: 100%; box-sizing: border-box;">
                 <div style="background: ${theme.primary}; color: #ffffff; padding: 5px 18px; border-radius: 6px; display: flex; gap: 20px; align-items: center; min-width: 220px; justify-content: space-between;">
-                  <span style="font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Total Deal</span>
+                  <span style="font-size: 10.5px; font-weight: 800; text-transform: uppercase;">Total Deal</span>
                   <span style="font-size: 13px; font-weight: 900;">Rs. ${Number(fin.totalPrice || 0).toLocaleString()}</span>
                 </div>
               </div>
@@ -15366,11 +15556,6 @@ function renderProfitLossReport() {
   tbody.innerHTML = `
     <tr style="background:#f8fafc; font-weight:800;">
       <td colspan="3" style="color:#1e40af; font-size:14px;"><i class="fa-solid fa-arrow-trend-up"></i> 1. REVENUE / SALES (CUSTOMER COLLECTIONS)</td>
-    </tr>
-    <tr>
-      <td style="padding-left:24px;">Customer Installments Collected (Raseedein)</td>
-      <td style="text-align:right; font-weight:700; color:#16a34a;">Rs. ${totalInstallments.toLocaleString()}</td>
-      <td style="text-align:right;">-</td>
     </tr>
     <tr>
       <td style="padding-left:24px;">Customer Installments Collected (Raseedein)</td>
