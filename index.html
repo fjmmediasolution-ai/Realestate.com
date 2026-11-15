@@ -13101,9 +13101,9 @@ loadLicenseSettings();
             <!-- Body Content -->
             <div style="padding: 6px 24px 4px 24px; box-sizing: border-box; width: 100%;">
               
-              <!-- Center Application Form Title (Dark/Black Background) -->
+              <!-- Center Application Form Title (Same Dark Grey as Top Header) -->
               <div style="text-align: center; margin: 6px 0 6px 0;">
-                <span style="display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #ffffff; background: #1e293b; border: 1.5px solid #0f172a; padding: 5px 24px; border-radius: 20px;">
+                <span style="display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #ffffff; background: ${theme.headerBg || '#525866'}; border: 1.5px solid ${theme.headerBg || '#525866'}; padding: 5px 24px; border-radius: 20px;">
                   Application Form
                 </span>
               </div>
@@ -13183,7 +13183,7 @@ loadLicenseSettings();
                             </tr>
                           </thead>
                           <tbody>
-                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">1</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Booking / Down Payment</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">At Booking</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.booking || fin.downPayment || 0).toLocaleString()}</td></tr>
+                            <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">1</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Booking / Down Payment</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">On Booking</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.booking || fin.downPayment || 0).toLocaleString()}</td></tr>
                             <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">2</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Allocation</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">30 Days</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.allocation || 0).toLocaleString()}</td></tr>
                             <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">3</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Confirmation</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">60 Days</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.confirmation || 0).toLocaleString()}</td></tr>
                             <tr style="border-bottom: 1px solid #cbd5e1;"><td style="padding: 3px 6px; text-align:center; border: 1px solid #cbd5e1; font-weight:800; color:#000000;">4</td><td style="padding: 3px 8px; border: 1px solid #cbd5e1; font-weight: 700; color:#000000;">On Start of Work</td><td style="text-align:center; border: 1px solid #cbd5e1; color:#000000; font-weight:700;">Site Work</td><td style="padding: 3px 8px; text-align: right; border: 1px solid #cbd5e1; font-weight: 800; color:#000000;">Rs. ${Number(st.startWork || 0).toLocaleString()}</td></tr>
