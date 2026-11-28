@@ -7154,6 +7154,7 @@ document.getElementById('formLogin').addEventListener('submit', async (e) => {
         case 'customerDetails':
           document.getElementById('sectionCustomerDetails').classList.add('active');
           pageHeading.textContent = 'Customer Directory';
+          filterCustomersTable(); // Click karte hi taaza tareen balance calculate karega
           break;
         case 'customerDocuments':
           document.getElementById('sectionCustomerDocuments').classList.add('active');
@@ -8761,6 +8762,64 @@ db.collection('customers').onSnapshot(snap => {
       });
     }
 
+   // Universal Helper: Customer ke tamam Direct Receipts + Cash Vouchers (CRV / CPV) ko calculate karna
+   function getCustomerPaidTotal(c) {
+     if (!c) return 0;
+     const custId = c.id;
+     const o1 = c.firstOwner || c.secondOwner || {};
+     const rawName = (o1.name || '').trim().toLowerCase();
+     const cleanName = typeof extractCleanAccName === 'function' ? extractCleanAccName(o1.name) : rawName;
+     const rawFlat = (c.flatNo || '').toLowerCase();
+     const flatDigits = rawFlat.replace(/[^\d]/g, '');
+
+     let totalPaid = 0;
+
+     // 1. Direct Payments (allPaymentsData)
+     (allPaymentsData || []).forEach(p => {
+       const pCustId = p.customerId;
+       const pName = (p.customerName || '').toLowerCase().trim();
+       const pFlatDigits = (p.flatNo || '').replace(/[^\d]/g, '');
+
+       const isIdMatch = pCustId && pCustId === custId;
+       const isNameMatch = rawName && (pName === rawName || pName.includes(rawName) || (cleanName && pName.includes(cleanName)));
+       const isFlatMatch = flatDigits && pFlatDigits === flatDigits;
+
+       if (isIdMatch || (isNameMatch && isFlatMatch) || (isNameMatch && !pFlatDigits)) {
+         totalPaid += parseNumericValue(p.amount);
+       }
+     });
+
+     // 2. Cash Vouchers (CRV = Receive [+], CPV = Refund [-])
+     (allCashVouchersData || []).forEach(v => {
+       const vParty = (v.party || '').toLowerCase().trim();
+       const vNarr = (v.narration || '').toLowerCase().trim();
+       const vPartyClean = typeof extractCleanAccName === 'function' ? extractCleanAccName(v.party) : vParty;
+
+       const isNameMatch = rawName && (
+         vParty === rawName || 
+         vPartyClean === cleanName || 
+         vParty.includes(rawName) || 
+         (cleanName && vParty.includes(cleanName))
+       );
+
+       const isFlatMatch = flatDigits && (
+         vParty.includes(flatDigits) || 
+         vNarr.includes(flatDigits)
+       );
+
+       if (isNameMatch || (isFlatMatch && (vParty.includes('customer') || v.head === 'Customer Booking / Token' || v.type === 'RECEIPT'))) {
+         const amt = parseNumericValue(v.amount);
+         if (v.type === 'RECEIPT') {
+           totalPaid += amt; // CRV se 5 Lakh plus hoga
+         } else if (v.type === 'PAYMENT' && (v.head === 'Advance Return' || vParty.includes('customer') || isNameMatch)) {
+           totalPaid -= amt; // Agar CPV refund ho to minus hoga
+         }
+       }
+     });
+
+     return Math.max(0, totalPaid);
+   }
+
    function filterCustomersTable() {
       populateCustomerDirectoryDropdowns();
 
@@ -8779,12 +8838,10 @@ db.collection('customers').onSnapshot(snap => {
         const o1 = c.firstOwner || {};
         const o2 = c.secondOwner || {};
 
-        // 1. Dropdown Filters (Customer & Flat)
         const cName = o1.name || '';
         if (filterCust !== 'ALL' && cName !== filterCust) return false;
         if (filterFlat !== 'ALL' && (c.flatNo || '') !== filterFlat) return false;
 
-        // 2. Automatic Accurate Date Filter
         let recDate = '';
         if (c.registrationDate) {
           recDate = String(c.registrationDate).substring(0, 10);
@@ -8812,12 +8869,9 @@ db.collection('customers').onSnapshot(snap => {
           recDate = String(c.transferDetails.transferDate).substring(0, 10);
         }
 
-        // Agar Date From select ho to us se pehle ke records filter out ho jayein
         if (dateFrom && (!recDate || recDate < dateFrom)) return false;
-        // Agar Date To select ho to us ke baad ke records filter out ho jayein
         if (dateTo && (!recDate || recDate > dateTo)) return false;
 
-        // 3. Text Search (Search Bar)
         if (query) {
           const cnic1 = (o1.cnic || '').replace(/\D/g, '');
           const cnic2 = (o2.cnic || '').replace(/\D/g, '');
@@ -8836,7 +8890,7 @@ db.collection('customers').onSnapshot(snap => {
         return true;
       });
 
-      // 4. Filtered Results ke Mutabiq 4 KPI Cards Recalculate Karna (Receipts + CRV Linked)
+      // 4. KPI Cards Ab Direct Receipts + CRV Cash Vouchers Dono Ko Count Karenge
       let totalFlatsBooked = 0;
       let totalReceived = 0;
       let totalRemaining = 0;
@@ -8846,7 +8900,7 @@ db.collection('customers').onSnapshot(snap => {
         const fin = c.financials || {};
         const totPrice = parseFloat(fin.totalPrice) || 0;
 
-        // Direct Receipts aur CRV Vouchers dono ko count karega
+        // CRV ka 5 Lakh yahan calculate hoga
         const totalPaid = getCustomerPaidTotal(c);
         const rem = Math.max(0, totPrice - totalPaid);
 
@@ -12313,21 +12367,52 @@ loadLicenseSettings();
 
    function updatePaymentSummaryMetrics() {
       let totalRecovered = 0;
-      allPaymentsData.forEach(p => {
+      let totalVouchersCount = 0;
+
+      // 1. Direct Receipts se amount
+      (allPaymentsData || []).forEach(p => {
         totalRecovered += parseNumericValue(p.amount);
       });
 
-      // Registration down payment auto-add nahi hogi (Total Recovered sirf actual receipts se count hoga)
+      // 2. Customers se aayi hui Cash Receipt Vouchers (CRV) se amount
+      (allCustomersData || []).forEach(c => {
+        const o1 = c.firstOwner || c.secondOwner || {};
+        const rawName = (o1.name || '').trim().toLowerCase();
+        const cleanName = typeof extractCleanAccName === 'function' ? extractCleanAccName(o1.name) : rawName;
+        const rawFlat = (c.flatNo || '').toLowerCase();
+        const flatDigits = rawFlat.replace(/[^\d]/g, '');
+
+        (allCashVouchersData || []).forEach(v => {
+          const vParty = (v.party || '').toLowerCase().trim();
+          const vNarr = (v.narration || '').toLowerCase().trim();
+          const vPartyClean = typeof extractCleanAccName === 'function' ? extractCleanAccName(v.party) : vParty;
+
+          const isNameMatch = rawName && (
+            vParty === rawName || 
+            vPartyClean === cleanName || 
+            vParty.includes(rawName) || 
+            (cleanName && vParty.includes(cleanName))
+          );
+          const isFlatMatch = flatDigits && (vParty.includes(flatDigits) || vNarr.includes(flatDigits));
+
+          if (isNameMatch || (isFlatMatch && (vParty.includes('customer') || v.head === 'Customer Booking / Token' || v.type === 'RECEIPT'))) {
+            if (v.type === 'RECEIPT') {
+              totalRecovered += parseNumericValue(v.amount);
+              totalVouchersCount++;
+            }
+          }
+        });
+      });
 
       let totalAgreedMarket = 0;
       allCustomersData.forEach(c => {
         totalAgreedMarket += parseNumericValue(c.financials?.totalPrice);
       });
 
+      // Baqaya outstanding amount = 65 Lakh - 5 Lakh = 60 Lakh
       const totalOutstanding = Math.max(0, totalAgreedMarket - totalRecovered);
-      const totalReceiptsCount = allPaymentsData.length;
+      const totalReceiptsCount = (allPaymentsData || []).length + totalVouchersCount;
 
-      // Update all card elements simultaneously across all views
       document.querySelectorAll('.kpi-total-received').forEach(el => {
         el.textContent = `Rs. ${totalRecovered.toLocaleString()}`;
       });
@@ -12468,19 +12553,66 @@ loadLicenseSettings();
     }
 
     function filterPaymentsTable() {
+      updatePaymentSummaryMetrics(); // Cards foran update honge
+
       const q = (document.getElementById('paySearchInput')?.value || '').toLowerCase().trim();
       const head = document.getElementById('payHeadFilter')?.value || 'ALL';
       const mode = document.getElementById('payModeFilter')?.value || 'ALL';
 
-      const filtered = allPaymentsData.filter(p => {
+      // 1. Direct receipts
+      let combinedList = [...(allPaymentsData || [])];
+
+      // 2. Customer Cash Receipt Vouchers (CRV) bhi list me shamil karein
+      (allCustomersData || []).forEach(c => {
+        const o1 = c.firstOwner || c.secondOwner || {};
+        const rawName = (o1.name || '').trim().toLowerCase();
+        const cleanName = typeof extractCleanAccName === 'function' ? extractCleanAccName(o1.name) : rawName;
+        const rawFlat = (c.flatNo || '').toLowerCase();
+        const flatDigits = rawFlat.replace(/[^\d]/g, '');
+        const totPrice = parseNumericValue(c.financials?.totalPrice);
+
+        (allCashVouchersData || []).forEach(v => {
+          if (v.type === 'RECEIPT') {
+            const vParty = (v.party || '').toLowerCase().trim();
+            const vNarr = (v.narration || '').toLowerCase().trim();
+            const vPartyClean = typeof extractCleanAccName === 'function' ? extractCleanAccName(v.party) : vParty;
+
+            const isNameMatch = rawName && (
+              vParty === rawName || 
+              vPartyClean === cleanName || 
+              vParty.includes(rawName) || 
+              (cleanName && vParty.includes(cleanName))
+            );
+            const isFlatMatch = flatDigits && (vParty.includes(flatDigits) || vNarr.includes(flatDigits));
+
+            if (isNameMatch || (isFlatMatch && (vParty.includes('customer') || v.head === 'Customer Booking / Token'))) {
+              const amt = parseNumericValue(v.amount);
+              combinedList.push({
+                id: v.id,
+                isVoucher: true,
+                receiptNo: v.voucherNo || 'CRV',
+                date: v.date || '',
+                flatNo: c.flatNo || '-',
+                customerName: o1.name || v.party || 'Customer',
+                head: v.head || 'Token / Booking',
+                mode: 'Cash (CRV)',
+                amount: amt,
+                remainingBalance: Math.max(0, totPrice - amt)
+              });
+            }
+          }
+        });
+      });
+
+      const filtered = combinedList.filter(p => {
         const matchesQ = !q ||
           (p.receiptNo && p.receiptNo.toLowerCase().includes(q)) ||
           (p.customerName && p.customerName.toLowerCase().includes(q)) ||
-          (p.flatNo && p.flatNo.toLowerCase().includes(q)) ||
+          (p.flatNo && String(p.flatNo).toLowerCase().includes(q)) ||
           (p.customerMobile && p.customerMobile.includes(q));
 
         const matchesHead = (head === 'ALL' || p.head === head);
-        const matchesMode = (mode === 'ALL' || p.mode === mode);
+        const matchesMode = (mode === 'ALL' || p.mode === mode || (mode === 'Cash' && p.mode.includes('Cash')));
 
         return matchesQ && matchesHead && matchesMode;
       });
@@ -13561,7 +13693,9 @@ loadLicenseSettings();
           allCashVouchersData.push({ id: doc.id, ...doc.data() });
         });
         filterCashVouchersTable();
-        updateDashboardChartsAndStats(); // <-- Refresh par Cash Vouchers foran Dashboard ko update karenge
+        updateDashboardChartsAndStats();
+        // Cash Voucher aate hi Customer Directory ko bhi foran refresh karega
+        if (typeof filterCustomersTable === 'function') filterCustomersTable();
       }, err => {
         console.warn("Cash vouchers listener error:", err);
       });
