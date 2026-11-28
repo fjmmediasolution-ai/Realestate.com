@@ -8526,17 +8526,68 @@ async function confirmStatusChange() {
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
-     // Owner 1 (Primary / Transferee) - All Scanned Fingers Saved
-      const primaryThumbImg = window.ownerFingersData?.['o1_r_thumb']?.image || 
-                             window.ownerFingersData?.['o1_r_index']?.image || 
-                             window.ownerFingersData?.['o1_l_thumb']?.image || 
-                             window.ownerFingersData?.['o1_l_index']?.image || 
-                             owner1ThumbBase64 || '';
+     // EDIT PROTECTION: Agar Edit mode hai to pehle purana record dhoondein taake thumb/photo kabi gayab na ho
+      const oldRecord = editId ? allCustomersData.find(c => c.id === editId) : null;
+      const oldO1 = oldRecord?.firstOwner || {};
+      const oldO2 = oldRecord?.secondOwner || {};
 
-      const primaryThumbTemplate = window.ownerFingersData?.['o1_r_thumb']?.template || 
-                                  window.ownerFingersData?.['o1_r_index']?.template || 
-                                  window.ownerFingersData?.['o1_l_thumb']?.template || 
-                                  window.ownerFingersData?.['o1_l_index']?.template || '';
+      // 1. Primary Thumb Image aur Template nikalna (Har possible source se check karein)
+      let primaryThumbImg = '';
+      let primaryThumbTemplate = '';
+
+      // (A) Live scanned multi-finger dictionary se check karein
+      if (window.ownerFingersData && Object.keys(window.ownerFingersData).length > 0) {
+        const anyFp = window.ownerFingersData['o1_r_thumb'] || 
+                      window.ownerFingersData['o1_r_index'] || 
+                      window.ownerFingersData['o1_l_thumb'] || 
+                      window.ownerFingersData['o1_l_index'] || 
+                      window.ownerFingersData['owner1'] || 
+                      Object.values(window.ownerFingersData).find(f => f && f.image);
+        if (anyFp && anyFp.image) {
+          primaryThumbImg = anyFp.image;
+          primaryThumbTemplate = anyFp.template || '';
+        }
+      }
+
+      // (B) Agar wahan na mile to direct variable check karein
+      if (!primaryThumbImg && owner1ThumbBase64) {
+        primaryThumbImg = owner1ThumbBase64;
+      }
+
+      // (C) AGAR EDIT KARTE WAQT ANGOOTHA SCAN NAHI KIYA TO PURANA ANGOOTHA MEHFOOZ RAKHEIN
+      if (!primaryThumbImg && oldO1) {
+        primaryThumbImg = oldO1.thumb || 
+                          oldO1.fingerprints?.['o1_r_thumb']?.image || 
+                          Object.values(oldO1.fingerprints || {}).find(f => f && f.image)?.image || 
+                          oldRecord?.thumb || '';
+        primaryThumbTemplate = oldO1.thumbTemplate || 
+                               oldO1.fingerprints?.['o1_r_thumb']?.template || 
+                               Object.values(oldO1.fingerprints || {}).find(f => f && f.template)?.template || '';
+      }
+
+      // (D) Multi-finger dictionary ko bhi preserve karein
+      let finalFingerprints = (window.ownerFingersData && Object.keys(window.ownerFingersData).length > 0) 
+        ? { ...window.ownerFingersData } 
+        : { ...(oldO1.fingerprints || {}) };
+
+      if (primaryThumbImg && (!finalFingerprints['o1_r_thumb'] || !finalFingerprints['o1_r_thumb'].image)) {
+        finalFingerprints['o1_r_thumb'] = {
+          image: primaryThumbImg,
+          template: primaryThumbTemplate,
+          label: 'Right Thumb'
+        };
+      }
+
+      // (E) Photo preserve karein (agar nayi photo upload na ki ho to purani photo rahe)
+      const finalPhoto1 = owner1Base64 || oldO1.photo || oldRecord?.photo || '';
+
+      // (F) Documents preserve karein
+      const oldDocs = oldRecord?.documents || {};
+      customerRecord.documents = {
+        cnic: uploadedDocs.cnic || oldDocs.cnic || '',
+        payment: uploadedDocs.payment || oldDocs.payment || '',
+        other: uploadedDocs.other || oldDocs.other || ''
+      };
 
       customerRecord.hasFirstOwner = true;
       customerRecord.firstOwner = {
@@ -8547,10 +8598,10 @@ async function confirmStatusChange() {
         whatsapp: document.getElementById('cust1Whatsapp').value.trim() || 'N/A',
         email: document.getElementById('cust1Email').value.trim() || 'N/A',
         address: document.getElementById('cust1Address').value.trim(),
-        photo: owner1Base64 || '',
+        photo: finalPhoto1,
         thumb: primaryThumbImg,
         thumbTemplate: primaryThumbTemplate,
-        fingerprints: window.ownerFingersData || {}, // <-- Tamam fingers ka live data
+        fingerprints: finalFingerprints,
         nominee: {
           name: document.getElementById('cust1NomineeName').value.trim() || 'N/A',
           relation: document.getElementById('cust1NomineeRelation').value.trim() || 'N/A',
@@ -8558,8 +8609,11 @@ async function confirmStatusChange() {
         }
       };
 
-      // Owner 2 (Equal Partner if Joint)
+      // Owner 2 (Equal Partner if Joint) - Photo aur Thumb preserve
       if (isJoint) {
+        const finalPhoto2 = owner2Base64 || oldO2.photo || '';
+        const finalThumb2 = owner2ThumbBase64 || oldO2.thumb || oldO2.fingerprints?.['owner2']?.image || '';
+
         customerRecord.hasSecondOwner = true;
         customerRecord.secondOwner = {
           name: document.getElementById('cust2Name').value.trim(),
@@ -8569,8 +8623,8 @@ async function confirmStatusChange() {
           whatsapp: document.getElementById('cust2Whatsapp').value.trim() || 'N/A',
           email: document.getElementById('cust2Email').value.trim() || 'N/A',
           address: document.getElementById('cust2Address').value.trim(),
-          photo: owner2Base64 || '',
-          thumb: owner2ThumbBase64 || '', // <-- Owner 2 Fingerprint
+          photo: finalPhoto2,
+          thumb: finalThumb2,
           nominee: {
             name: document.getElementById('cust2NomineeName').value.trim() || 'N/A',
             relation: document.getElementById('cust2NomineeRelation').value.trim() || 'N/A',
@@ -8582,8 +8636,11 @@ async function confirmStatusChange() {
         customerRecord.secondOwner = null;
       }
 
-      // Transfer Details
+      // Transfer Details - Previous Owner Thumb preserve
       if (isTransfer) {
+        const oldTr = oldRecord?.transferDetails || {};
+        const finalPrevThumb = prevOwnerThumbBase64 || oldTr.previousOwnerThumb || '';
+
         customerRecord.transferDetails = {
           transferDate: document.getElementById('transferDate').value || '',
           transferDocNo: document.getElementById('transferDocNo').value.trim() || '',
@@ -8591,7 +8648,7 @@ async function confirmStatusChange() {
           previousOwnerName: document.getElementById('prevOwnerName').value.trim() || '',
           previousOwnerCnic: document.getElementById('prevOwnerCnic').value.trim() || '',
           previousOwnerMobile: document.getElementById('prevOwnerMobile').value.trim() || '',
-          previousOwnerThumb: prevOwnerThumbBase64 || '', // <-- Previous Owner Fingerprint
+          previousOwnerThumb: finalPrevThumb,
           transferRemarks: document.getElementById('transferRemarks').value.trim() || ''
         };
       } else {
@@ -9325,37 +9382,42 @@ db.collection('customers').onSnapshot(snap => {
           if (document.getElementById('owner1Placeholder')) document.getElementById('owner1Placeholder').style.display = 'none';
         }
 
-        // Owner 1 Thumb & Fingerprints Restore (Taake Edit par fingerprint delete na ho)
+        // Owner 1 Thumb & Fingerprints Restore (Har source se pakka restore karein)
+        const recoveredThumb = o1.thumb || 
+                               c.thumb || 
+                               o1.fingerprints?.['o1_r_thumb']?.image || 
+                               Object.values(o1.fingerprints || {}).find(f => f && f.image)?.image || '';
+
+        if (recoveredThumb) {
+          owner1ThumbBase64 = recoveredThumb;
+        }
+
         if (o1.fingerprints && Object.keys(o1.fingerprints).length > 0) {
           window.ownerFingersData = JSON.parse(JSON.stringify(o1.fingerprints));
-          Object.keys(window.ownerFingersData).forEach(fKey => {
-            const fData = window.ownerFingersData[fKey];
-            if (fData && fData.image) {
-              const fImg = document.getElementById(fKey + 'Img') || document.getElementById(fKey + 'ThumbImg');
-              const fPh = document.getElementById(fKey + 'Placeholder') || document.getElementById(fKey + 'ThumbPlaceholder');
-              const fSt = document.getElementById(fKey + 'Status') || document.getElementById(fKey + 'ThumbStatus');
-              if (fImg) { fImg.src = fData.image; fImg.style.display = 'block'; }
-              if (fPh) fPh.style.display = 'none';
-              if (fSt) fSt.innerHTML = '<span style="color:#16a34a; font-weight:800; font-size:10.5px;"><i class="fa-solid fa-circle-check"></i> Scanned</span>';
-            }
-          });
+        } else {
+          window.ownerFingersData = {};
         }
-        if (o1.thumb) {
-          owner1ThumbBase64 = o1.thumb;
-          if (!window.ownerFingersData['o1_r_thumb']) {
-            window.ownerFingersData['o1_r_thumb'] = {
-              image: o1.thumb,
-              template: o1.thumbTemplate || '',
-              label: 'Right Thumb'
-            };
-            const rtImg = document.getElementById('o1_r_thumbImg');
-            const rtPh = document.getElementById('o1_r_thumbPlaceholder');
-            const rtSt = document.getElementById('o1_r_thumbStatus');
-            if (rtImg) { rtImg.src = o1.thumb; rtImg.style.display = 'block'; }
-            if (rtPh) rtPh.style.display = 'none';
-            if (rtSt) rtSt.innerHTML = '<span style="color:#16a34a; font-weight:800; font-size:10.5px;"><i class="fa-solid fa-circle-check"></i> Scanned</span>';
+
+        if (recoveredThumb && (!window.ownerFingersData['o1_r_thumb'] || !window.ownerFingersData['o1_r_thumb'].image)) {
+          window.ownerFingersData['o1_r_thumb'] = {
+            image: recoveredThumb,
+            template: o1.thumbTemplate || '',
+            label: 'Right Thumb'
+          };
+        }
+
+        // Screen par tamam scanned angoothay dikhayein
+        Object.keys(window.ownerFingersData).forEach(fKey => {
+          const fData = window.ownerFingersData[fKey];
+          if (fData && fData.image) {
+            const fImg = document.getElementById(fKey + 'Img') || document.getElementById(fKey + 'ThumbImg');
+            const fPh = document.getElementById(fKey + 'Placeholder') || document.getElementById(fKey + 'ThumbPlaceholder');
+            const fSt = document.getElementById(fKey + 'Status') || document.getElementById(fKey + 'ThumbStatus');
+            if (fImg) { fImg.src = fData.image; fImg.style.display = 'block'; }
+            if (fPh) fPh.style.display = 'none';
+            if (fSt) fSt.innerHTML = '<span style="color:#16a34a; font-weight:800; font-size:10.5px;"><i class="fa-solid fa-circle-check"></i> Scanned</span>';
           }
-        }
+        });
 
         if (o1.nominee) {
           if (document.getElementById('cust1NomineeName')) document.getElementById('cust1NomineeName').value = o1.nominee.name !== 'N/A' ? o1.nominee.name : '';
@@ -12993,6 +13055,19 @@ loadLicenseSettings();
       const o2 = c.secondOwner || {};
       const isJoint = (c.ownershipType === 'Joint Ownership' || c.hasSecondOwner === true);
 
+      // PDF GUARANTEE: Agar angootha kisi bhi format mein ho to PDF mein lazmi aaye
+      const actualThumb1 = o1.thumb || 
+                           o1.fingerprints?.['o1_r_thumb']?.image || 
+                           Object.values(o1.fingerprints || {}).find(f => f && f.image)?.image || 
+                           c.thumb || '';
+
+      const actualThumb2 = o2.thumb || 
+                           o2.fingerprints?.['owner2']?.image || 
+                           Object.values(o2.fingerprints || {}).find(f => f && f.image)?.image || '';
+
+      const actualPhoto1 = o1.photo || c.photo || '';
+      const actualPhoto2 = o2.photo || '';
+
       const fin = c.financials || {};
       const bookingId = 'AL-' + (c.id ? c.id.substring(0, 5).toUpperCase() : '10123');
       const todayDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -13130,7 +13205,7 @@ loadLicenseSettings();
                 </div>
                 <div style="text-align: center; flex-shrink: 0;">
                   <div style="width: 60px; height: 66px; border-radius: 6px; border: 1.5px solid #16a34a; overflow: hidden; background: #ffffff; display: flex; align-items: center; justify-content: center;">
-                    ${o1.thumb ? `<img src="${o1.thumb}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:26px; color:#475569;"></i>`}
+                    ${actualThumb1 ? `<img src="${actualThumb1}" style="width:100%; height:100%; object-fit:contain;" alt="Thumb" />` : `<i class="fa-solid fa-fingerprint" style="font-size:26px; color:#475569;"></i>`}
                   </div>
                   <small style="font-size: 8px; font-weight: 800; color: #166534; display: block; margin-top: 2px;">Verified Thumb</small>
                 </div>
