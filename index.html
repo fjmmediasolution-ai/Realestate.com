@@ -8836,7 +8836,7 @@ db.collection('customers').onSnapshot(snap => {
         return true;
       });
 
-      // 4. Filtered Results ke Mutabiq 4 KPI Cards Recalculate Karna
+      // 4. Filtered Results ke Mutabiq 4 KPI Cards Recalculate Karna (Receipts + CRV Linked)
       let totalFlatsBooked = 0;
       let totalReceived = 0;
       let totalRemaining = 0;
@@ -8846,12 +8846,8 @@ db.collection('customers').onSnapshot(snap => {
         const fin = c.financials || {};
         const totPrice = parseFloat(fin.totalPrice) || 0;
 
-        const pastPaid = (allPaymentsData || [])
-          .filter(p => p.customerId === c.id)
-          .reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
-
-        // Sirf wahi paid count hoga jiski actual raseed kati ho
-        const totalPaid = pastPaid;
+        // Direct Receipts aur CRV Vouchers dono ko count karega
+        const totalPaid = getCustomerPaidTotal(c);
         const rem = Math.max(0, totPrice - totalPaid);
 
         totalReceived += totalPaid;
@@ -12206,6 +12202,47 @@ loadLicenseSettings();
       });
     }
 
+    // Helper: Customer ki Direct Receipts + Cash Vouchers (CRV / CPV) ko mila kar Total Paid nikalna
+    function getCustomerPaidTotal(cust) {
+      if (!cust) return 0;
+      const custId = cust.id;
+      const flatNo = (cust.flatNo || '').toLowerCase().replace(/[^0-9a-z]/g, '');
+      const o1 = cust.firstOwner || cust.secondOwner || {};
+      const cleanName = typeof extractCleanAccName === 'function' ? extractCleanAccName(o1.name) : (o1.name || '').toLowerCase().trim();
+
+      // 1. Direct Payment Receipts (allPaymentsData)
+      let totalPaid = 0;
+      (allPaymentsData || []).forEach(p => {
+        const pFlat = (p.flatNo || '').toLowerCase().replace(/[^0-9a-z]/g, '');
+        const pName = typeof extractCleanAccName === 'function' ? extractCleanAccName(p.customerName) : (p.customerName || '').toLowerCase().trim();
+
+        if ((p.customerId && p.customerId === custId) || (flatNo && pFlat === flatNo) || (cleanName && pName === cleanName)) {
+          totalPaid += parseNumericValue(p.amount);
+        }
+      });
+
+      // 2. Cash Vouchers (CRV = Receive [+] aur CPV = Refund [-])
+      (allCashVouchersData || []).forEach(v => {
+        const vParty = (v.party || '').toLowerCase();
+        const vNarr = (v.narration || '').toLowerCase();
+        const vPartyClean = typeof extractCleanAccName === 'function' ? extractCleanAccName(v.party) : vParty;
+
+        const nameMatch = cleanName && (vPartyClean === cleanName || vParty.includes(cleanName) || cleanName.includes(vPartyClean));
+        const flatMatch = flatNo && (vParty.includes(flatNo) || vNarr.includes(flatNo));
+
+        if (nameMatch || (flatMatch && (vParty.includes('customer') || v.head === 'Customer Booking / Token' || v.type === 'RECEIPT'))) {
+          const amt = parseNumericValue(v.amount);
+          if (v.type === 'RECEIPT') {
+            totalPaid += amt; // Cash Receipt Voucher (CRV) se wasool shuda raqam plus hogi
+          } else if (v.type === 'PAYMENT') {
+            totalPaid -= amt; // Agar customer ko koi wapsi / refund di ho to minus hogi
+          }
+        }
+      });
+
+      return Math.max(0, totalPaid);
+    }
+
     function handlePaymentFlatSelect(customerId) {
       const cust = allCustomersData.find(c => c.id === customerId);
       if (!cust) {
@@ -12225,16 +12262,10 @@ loadLicenseSettings();
 
       const totalPrice = parseNumericValue(cust.financials?.totalPrice);
 
-      // Is customer / flat ki sirf woh payments lein jinki official receipt kati hai
-      const pastPayments = (allPaymentsData || []).filter(p => 
-        (p.customerId && p.customerId === customerId) ||
-        (p.flatNo && cust.flatNo && String(p.flatNo).trim().toLowerCase() === String(cust.flatNo).trim().toLowerCase())
-      );
+      // Ab Direct Receipts + CRV Vouchers dono aapas me jama ho kar total paid banenge
+      const totalPaidSoFar = getCustomerPaidTotal(cust);
 
-      // Sirf actual receipt vouchers ka total
-      const totalPaidSoFar = pastPayments.reduce((sum, p) => sum + parseNumericValue(p.amount), 0);
-
-      // Baqaya raqam = Total Agreed Price - Actual Paid Vouchers
+      // Baqaya raqam = Total Agreed Price - (Direct Receipts + CRV Cash Vouchers)
       const currentRemaining = Math.max(0, totalPrice - totalPaidSoFar);
 
       document.getElementById('payCurrentBalance').value = `Rs. ${currentRemaining.toLocaleString()}`;
@@ -15925,54 +15956,69 @@ function updateDashboardChartsAndStats() {
   let customerCollections = 0;
   let bankBal = 0;
   let cashBal = 0;
+  let siteExpTotal = 0;
+  let officeExpTotal = 0;
 
-  // A. Collected Customer Payments (Bank & Cash)
+  // A. Collected Customer Payments (Bank Transfer/Cheque -> Bank, Cash -> Cash)
   (allPaymentsData || []).forEach(p => {
     const amt = parseFloat(p.amount) || 0;
     customerCollections += amt;
-    if (p.mode === 'Cash') cashBal += amt;
-    else bankBal += amt;
+    if (p.mode === 'Cash') {
+      cashBal += amt;
+    } else {
+      bankBal += amt; // Online Bank Transfer, Cheque, Pay Order
+    }
   });
 
-  // B. Down Payment auto-add nahi hogi (Sirf official Receipts se count hogi)
-
-  // C. Cash Vouchers & Capital Funds (CRV = Cash In, CPV = Cash Out)
+  // B. Vouchers & Capital Funds (Company Capital aur main receipts Bank me jama hongi)
   (allCashVouchersData || []).forEach(v => {
     const amt = parseFloat(v.amount) || 0;
+    const isExplicitCash = (v.mode === 'Cash');
+
     if (v.type === 'RECEIPT') {
-      cashBal += amt; // Partner Capital, Owner Investment, Cash Drawer In
+      if (isExplicitCash) {
+        cashBal += amt;
+      } else {
+        bankBal += amt; // Partner Capital, Investor Funds, Bank Receipts
+      }
     } else if (v.type === 'PAYMENT') {
-      // Agar voucher Site ya Office expense se alag ho to minus karein taake double deduction na ho
-      if (v.head !== 'Site Expense' && v.head !== 'Office Expense') {
+      if (isExplicitCash) {
         cashBal -= amt;
+      } else {
+        bankBal -= amt; // Bank se adaigi
+      }
+
+      // Dashboard Cards update
+      if (v.head === 'Site Expense') {
+        siteExpTotal += amt;
+      } else if (v.head === 'Office Expense') {
+        officeExpTotal += amt;
       }
     }
   });
 
-  // D. Site Expenses Minus Karein
-  let siteExpTotal = 0;
+  // C. Site Expenses Minus Karein (Construction ke heavy expenses Bank se minus honge)
   (allSiteExpensesData || []).forEach(se => {
     const paid = parseFloat(se.paidAmount) || 0;
     siteExpTotal += paid;
-    cashBal -= paid;
+    bankBal -= paid; // Bank balance se construction expenses minus
   });
 
-  // E. Office Expenses Minus Karein
-  let officeExpTotal = 0;
+  // D. Office Expenses Minus Karein (Main office expenses Bank se minus)
   (allOfficeExpensesData || []).forEach(oe => {
     const paid = parseFloat(oe.paidAmount) || 0;
     officeExpTotal += paid;
-    cashBal -= paid;
+    bankBal -= paid; // Bank balance se minus
   });
 
-  // F. Purchases (Supplier Payments) Minus Karein
+  // E. Purchases (Material Supplier Payments)
   (allPurchaserData || []).forEach(pur => {
     const paid = parseFloat(pur.paid || pur.paidAmount) || 0;
     if (paid > 0) {
-      if (pur.paymentMethod === 'Cash' || !pur.paymentMethod) {
+      if (pur.paymentMethod === 'Cash') {
         cashBal -= paid;
       } else {
-        bankBal -= paid;
+        bankBal -= paid; // Cheque / Bank Transfer
       }
     }
   });
