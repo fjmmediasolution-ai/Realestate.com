@@ -6602,7 +6602,7 @@
       subMsg.textContent = 'HU20 machine scan kar rahi hai...';
 
       const params = new URLSearchParams({
-        Timeout: "10000",
+        Timeout: "15000",
         Quality: "50",
         templateFormat: "ISO",
         imageWSQRate: "0.75"
@@ -6616,7 +6616,7 @@
 
         if (data.ErrorCode === 0 && data.BMPBase64) {
           const realBase64 = "data:image/bmp;base64," + data.BMPBase64;
-          const templateData = data.TemplateBase64; // Matching ke liye ISO template
+          const templateData = data.TemplateBase64;
 
           if (laser) laser.style.display = 'none';
           if (icon) icon.style.display = 'none';
@@ -6628,11 +6628,9 @@
           statusMsg.innerHTML = '<span style="color:#22c55e;"><i class="fa-solid fa-circle-check"></i> SecuGen Scan Kamyab!</span>';
           subMsg.textContent = 'Fingerprint aur Template mehfooz ho gaye.';
 
-        setTimeout(() => {
-            // Form mein image aur template dono direct pass karein
+          setTimeout(() => {
             applyHardwareThumbResult(currentBmsTargetKey, realBase64, templateData);
 
-            // Form mein mojood CNIC check karein
             const cnic1Val = document.getElementById('cust1Cnic')?.value.trim();
             const cnic2Val = document.getElementById('cust2Cnic')?.value.trim();
             const targetCnic = (currentBmsTargetKey === 'owner2' ? cnic2Val : cnic1Val) || currentBmsTargetKey;
@@ -6650,13 +6648,18 @@
           }, 800);
 
         } else {
-          throw new Error("SecuGen Error Code: " + data.ErrorCode);
+          let errText = "SecuGen Error Code: " + data.ErrorCode;
+          if (data.ErrorCode === 10001) {
+            errText = "Error 10001: Scanner busy hai ya browser connection block hai. Step 2 parh kar https://localhost:8443 khol kar allow karein.";
+          }
+          throw new Error(errText);
         }
       } catch (err) {
         if (laser) laser.style.display = 'none';
         if (btnScan) btnScan.disabled = false;
         statusMsg.innerHTML = '<span style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Scan Error!</span>';
-        subMsg.textContent = err.message || 'SecuGen WebAPI service connect nahi ho saki.';
+        subMsg.textContent = err.message || 'SecuGen service connect nahi ho saki.';
+        console.error("Biometric Capture Error:", err);
       }
     }
 
