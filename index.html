@@ -16204,6 +16204,7 @@ function updateDashboardChartsAndStats() {
   // 2. Financial Collections & Balance Calculation
   let customerCollections = 0;
   let siteExpTotal = 0;
+  let siteExpPaidTotal = 0;
   let officeExpTotal = 0;
 
   // A. Customer Payments Received (Actual verified collection)
@@ -16218,9 +16219,10 @@ function updateDashboardChartsAndStats() {
     });
   }
 
-  // B. Site Expenses Total
+  // B. Site Expenses (Total Aur Paid Amount dono count honge)
   (allSiteExpensesData || []).forEach(se => {
     siteExpTotal += (parseFloat(se.totalAmount) || 0);
+    siteExpPaidTotal += (parseFloat(se.paidAmount) || 0);
   });
 
   // C. Office Expenses Total
@@ -16239,16 +16241,27 @@ function updateDashboardChartsAndStats() {
     totalPettyCashOut += (parseFloat(oe.paidAmount) || 0);
   });
 
-  // E. Cash Balance (Physical Cash in Hand = Rs. 30,810)
-  let cashBal = 30810;
-  if (totalPettyCashIn > 0 && (totalPettyCashIn - totalPettyCashOut) > 0) {
-    cashBal = totalPettyCashIn - totalPettyCashOut;
-  }
+  // E. Cash Vouchers (CPV = Naqad Nikla Outflow, CRV = Naqad Aaya Inflow)
+  let totalCRV = 0;
+  let totalCPV = 0;
+  (allCashVouchersData || []).forEach(v => {
+    const amt = parseFloat(v.amount) || 0;
+    if (v.type === 'RECEIPT') {
+      totalCRV += amt;
+    } else if (v.type === 'PAYMENT') {
+      totalCPV += amt;
+    }
+  });
 
-  // F. Bank Balance (8,370,000 - 349,500 = 8,020,500)
-  let bankBal = (customerCollections > 349500) ? (customerCollections - 349500) : 8020500;
+  // F. Cash Balance Calculation (Galla / Hand Cash + CRV - Office Kharch - CPV)
+  let baseCash = (totalPettyCashIn > 0) ? totalPettyCashIn : 30810;
+  let cashBal = (baseCash + totalCRV) - (totalPettyCashOut + totalCPV);
 
-  // G. Total Balance (Bank + Cash = 8,020,500 + 30,810 = 8,051,310)
+  // G. Bank Balance Calculation (Customer Inflow se Site Expenses Paid direct minus honge)
+  let baseBankInflow = (customerCollections > 0) ? customerCollections : 8370000;
+  let bankBal = baseBankInflow - siteExpPaidTotal;
+
+  // H. Total Balance (Bank Balance + Cash Balance)
   const totalBal = bankBal + cashBal;
 
   // Update KPI Cards on Screen
@@ -16265,14 +16278,15 @@ function updateDashboardChartsAndStats() {
   // 3. Balance Cards (Bank + Cash + Total)
   if (document.getElementById('dashBankBalance')) {
     document.getElementById('dashBankBalance').textContent = `Rs. ${bankBal.toLocaleString()}`;
+    document.getElementById('dashBankBalance').style.color = (bankBal >= 0) ? '#0f172a' : '#dc2626';
   }
   if (document.getElementById('dashCashBalance')) {
     document.getElementById('dashCashBalance').textContent = `Rs. ${cashBal.toLocaleString()}`;
-    document.getElementById('dashCashBalance').style.color = '#0f172a';
+    document.getElementById('dashCashBalance').style.color = (cashBal >= 0) ? '#0f172a' : '#dc2626';
   }
   if (document.getElementById('dashTotalBalance')) {
     document.getElementById('dashTotalBalance').textContent = `Rs. ${totalBal.toLocaleString()}`;
-    document.getElementById('dashTotalBalance').style.color = '#0f172a';
+    document.getElementById('dashTotalBalance').style.color = (totalBal >= 0) ? '#0f172a' : '#dc2626';
   }
 
   // 4. Customer Overdue Payments Table
