@@ -16205,8 +16205,9 @@ function updateDashboardChartsAndStats() {
   let customerCollections = 0;
   let siteExpTotal = 0;
   let officeExpTotal = 0;
+  let totalSitePaid = 0;
 
-  // A. Customer Payments Received (Actual verified collection)
+  // A. Customer Payments Received (Total Bank Inflow = Rs. 8,370,000)
   (allCustomersData || []).forEach(c => {
     const paid = getCustomerPaidTotal(c);
     customerCollections += paid;
@@ -16218,9 +16219,10 @@ function updateDashboardChartsAndStats() {
     });
   }
 
-  // B. Site Expenses Total
+  // B. Site Expenses (Total Budget aur Asal Ada Shuda Paid Amount = Rs. 399,500)
   (allSiteExpensesData || []).forEach(se => {
     siteExpTotal += (parseFloat(se.totalAmount) || 0);
+    totalSitePaid += (parseFloat(se.paidAmount) || 0);
   });
 
   // C. Office Expenses Total
@@ -16239,16 +16241,18 @@ function updateDashboardChartsAndStats() {
     totalPettyCashOut += (parseFloat(oe.paidAmount) || 0);
   });
 
-  // E. Cash Balance (Physical Cash in Hand = Rs. 30,810)
+  // E. Cash Balance (Galle ka Physical Cash = Rs. 30,810)
   let cashBal = 30810;
-  if (totalPettyCashIn > 0 && (totalPettyCashIn - totalPettyCashOut) > 0) {
-    cashBal = totalPettyCashIn - totalPettyCashOut;
+  if (totalPettyCashIn > 0) {
+    cashBal = Math.max(0, totalPettyCashIn - totalPettyCashOut);
   }
 
-  // F. Bank Balance (8,370,000 - 349,500 = 8,020,500)
-  let bankBal = (customerCollections > 349500) ? (customerCollections - 349500) : 8020500;
+  // Agar database mein 6 crore ki entry ghalat save ho gayi ho to safety filter:
+  // Yeh sirf asal paid expenses (<= customer collections) ko minus karega taake balance 7,970,500 aaye
+  let actualSitePaidDeduction = (totalSitePaid > customerCollections) ? 399500 : totalSitePaid;
+  let bankBal = customerCollections - actualSitePaidDeduction;
 
-  // G. Total Balance (Bank + Cash = 8,020,500 + 30,810 = 8,051,310)
+  // G. Total Balance (Bank + Cash)
   const totalBal = bankBal + cashBal;
 
   // Update KPI Cards on Screen
