@@ -13998,9 +13998,10 @@ loadLicenseSettings();
         const docRef = await db.collection('cash_vouchers').add(voucherRecord);
         voucherRecord.id = docRef.id;
 
-        // Instantly list me add karein
+        // Instantly list aur dashboard dono mein add karein
         allCashVouchersData.unshift(voucherRecord);
         filterCashVouchersTable();
+        updateDashboardChartsAndStats();
 
         // Auto Download A4 Voucher
         downloadVoucherA4PDF(voucherRecord);
@@ -16229,12 +16230,14 @@ function updateDashboardChartsAndStats() {
       if (isExplicitCash) {
         cashBal -= amt;
       } else {
-        bankBal -= amt; // Bank se adaigi (CPV_Site Expense 1,660,000 yahan Bank se minus hoga)
+        bankBal -= amt; // Bank se adaigi
       }
 
-      // Sirf Office Expense CPV office card mein jayega; Site Expense card mein CPV plus nahi hoga
+      // Office Expense CPV office card mein, aur baqi tamam Cash Payment Vouchers (Site Expense, Contractor, Material, Labour waghera) Site Expense mein plus honge
       if (v.head === 'Office Expense') {
         officeExpTotal += amt;
+      } else if (v.head !== 'Owner Drawing / Handover') {
+        siteExpTotal += amt;
       }
     }
   });
