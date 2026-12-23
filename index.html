@@ -2425,35 +2425,21 @@
               <div id="dashTotalInflow" style="font-size: 20px; font-weight: 900; color: #0f172a; white-space: nowrap;">Rs. 0</div>
             </div>
 
-            <!-- Card 5: Site Expenses (Clickable) -->
-            <div onclick="openAndSwitch('reportsSubmenu', 'navReportsParent', 'siteExpenseDetails', 'subReportSiteExpenses')" 
-                 style="background: #ffffff; border: 1.5px solid #fff1f2; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); cursor: pointer; transition: all 0.25s ease;"
-                 onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 25px rgba(225,29,72,0.12)';"
-                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.02)';"
-                 title="Click to view Site Expense Details">
+            <!-- Card 5: Site Expenses -->
+            <div style="background: #ffffff; border: 1.5px solid #fff1f2; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
               <div style="width: 42px; height: 42px; border-radius: 12px; background: #ffe4e6; color: #e11d48; display: flex; align-items: center; justify-content: center; font-size: 19px; margin-bottom: 12px;">
                 <i class="fa-solid fa-helmet-safety"></i>
               </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                <span style="font-size: 12px; font-weight: 600; color: #64748b;">Site Expenses</span>
-                <i class="fa-solid fa-arrow-right" style="font-size: 10px; color: #e11d48;"></i>
-              </div>
+              <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 5px;">Site Expenses</div>
               <div id="dashTotalExpenses" style="font-size: 20px; font-weight: 900; color: #0f172a; white-space: nowrap;">Rs. 0</div>
             </div>
 
-            <!-- Card 6: Office Expenses (Clickable) -->
-            <div onclick="openAndSwitch('reportsSubmenu', 'navReportsParent', 'officeExpenseDetails', 'subReportOfficeExpenses')" 
-                 style="background: #ffffff; border: 1.5px solid #fffbeb; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); cursor: pointer; transition: all 0.25s ease;"
-                 onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 25px rgba(217,119,6,0.12)';"
-                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.02)';"
-                 title="Click to view Office Expense Details">
+            <!-- Card 6: Office Expenses -->
+            <div style="background: #ffffff; border: 1.5px solid #fffbeb; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
               <div style="width: 42px; height: 42px; border-radius: 12px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 19px; margin-bottom: 12px;">
                 <i class="fa-solid fa-briefcase"></i>
               </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                <span style="font-size: 12px; font-weight: 600; color: #64748b;">Office Expenses</span>
-                <i class="fa-solid fa-arrow-right" style="font-size: 10px; color: #d97706;"></i>
-              </div>
+              <div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 5px;">Office Expenses</div>
               <div id="dashTotalOfficeExpenses" style="font-size: 20px; font-weight: 900; color: #0f172a; white-space: nowrap;">Rs. 0</div>
             </div>
 
@@ -6616,7 +6602,7 @@
       subMsg.textContent = 'HU20 machine scan kar rahi hai...';
 
       const params = new URLSearchParams({
-        Timeout: "15000",
+        Timeout: "10000",
         Quality: "50",
         templateFormat: "ISO",
         imageWSQRate: "0.75"
@@ -6630,7 +6616,7 @@
 
         if (data.ErrorCode === 0 && data.BMPBase64) {
           const realBase64 = "data:image/bmp;base64," + data.BMPBase64;
-          const templateData = data.TemplateBase64;
+          const templateData = data.TemplateBase64; // Matching ke liye ISO template
 
           if (laser) laser.style.display = 'none';
           if (icon) icon.style.display = 'none';
@@ -6642,9 +6628,11 @@
           statusMsg.innerHTML = '<span style="color:#22c55e;"><i class="fa-solid fa-circle-check"></i> SecuGen Scan Kamyab!</span>';
           subMsg.textContent = 'Fingerprint aur Template mehfooz ho gaye.';
 
-          setTimeout(() => {
+        setTimeout(() => {
+            // Form mein image aur template dono direct pass karein
             applyHardwareThumbResult(currentBmsTargetKey, realBase64, templateData);
 
+            // Form mein mojood CNIC check karein
             const cnic1Val = document.getElementById('cust1Cnic')?.value.trim();
             const cnic2Val = document.getElementById('cust2Cnic')?.value.trim();
             const targetCnic = (currentBmsTargetKey === 'owner2' ? cnic2Val : cnic1Val) || currentBmsTargetKey;
@@ -6662,18 +6650,13 @@
           }, 800);
 
         } else {
-          let errText = "SecuGen Error Code: " + data.ErrorCode;
-          if (data.ErrorCode === 10001) {
-            errText = "Error 10001: Scanner busy hai ya browser connection block hai. Step 2 parh kar https://localhost:8443 khol kar allow karein.";
-          }
-          throw new Error(errText);
+          throw new Error("SecuGen Error Code: " + data.ErrorCode);
         }
       } catch (err) {
         if (laser) laser.style.display = 'none';
         if (btnScan) btnScan.disabled = false;
         statusMsg.innerHTML = '<span style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Scan Error!</span>';
-        subMsg.textContent = err.message || 'SecuGen service connect nahi ho saki.';
-        console.error("Biometric Capture Error:", err);
+        subMsg.textContent = err.message || 'SecuGen WebAPI service connect nahi ho saki.';
       }
     }
 
@@ -9733,6 +9716,7 @@ openAndSwitch('purchaserSubmenu', 'navPurchaserParent', 'purchaserDetails', 'sub
         }
 
         filterPurchases();
+        updateDashboardChartsAndStats();
       });
     }
 
@@ -10805,7 +10789,7 @@ openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'addSiteExpense', 'subAddS
           allOfficeCashInData.push({ id: doc.id, ...doc.data() });
         });
         filterOfficeExpenses();
-        updateDashboardChartsAndStats(); // Instantly update dashboard balance when petty cash changes
+        updateDashboardChartsAndStats();
       });
 
       // 3. Office Expenses Listener
@@ -12336,7 +12320,7 @@ loadLicenseSettings();
       });
     }
 
-    // Helper: Calculate Total Paid by Customer (Down Payment + Direct Receipts + Cash Receipt Vouchers)
+    // Helper: Customer ki Direct Receipts + Cash Vouchers (CRV / CPV) ko mila kar Total Paid nikalna
     function getCustomerPaidTotal(cust) {
       if (!cust) return 0;
       const custId = cust.id;
@@ -12344,29 +12328,18 @@ loadLicenseSettings();
       const o1 = cust.firstOwner || cust.secondOwner || {};
       const cleanName = typeof extractCleanAccName === 'function' ? extractCleanAccName(o1.name) : (o1.name || '').toLowerCase().trim();
 
-      let totalPaid = 0;
-      let hasDownPaymentReceipt = false;
-
       // 1. Direct Payment Receipts (allPaymentsData)
+      let totalPaid = 0;
       (allPaymentsData || []).forEach(p => {
-        const pCustId = p.customerId;
         const pFlat = (p.flatNo || '').toLowerCase().replace(/[^0-9a-z]/g, '');
         const pName = typeof extractCleanAccName === 'function' ? extractCleanAccName(p.customerName) : (p.customerName || '').toLowerCase().trim();
 
-        const isIdMatch = pCustId && pCustId === custId;
-        const isFlatMatch = flatNo && pFlat === flatNo;
-        const isNameMatch = cleanName && (pName === cleanName || pName.includes(cleanName) || cleanName.includes(pName));
-
-        if (isIdMatch || (isFlatMatch && isNameMatch) || (isFlatMatch && !pName)) {
+        if ((p.customerId && p.customerId === custId) || (flatNo && pFlat === flatNo) || (cleanName && pName === cleanName)) {
           totalPaid += parseNumericValue(p.amount);
-          const headLower = (p.head || '').toLowerCase();
-          if (headLower.includes('down') || headLower.includes('booking') || headLower.includes('token')) {
-            hasDownPaymentReceipt = true;
-          }
         }
       });
 
-      // 2. Cash Vouchers (CRV = Inflow [+], CPV = Refund [-])
+      // 2. Cash Vouchers (CRV = Receive [+] aur CPV = Refund [-])
       (allCashVouchersData || []).forEach(v => {
         const vParty = (v.party || '').toLowerCase();
         const vNarr = (v.narration || '').toLowerCase();
@@ -12378,22 +12351,12 @@ loadLicenseSettings();
         if (nameMatch || (flatMatch && (vParty.includes('customer') || v.head === 'Customer Booking / Token' || v.type === 'RECEIPT'))) {
           const amt = parseNumericValue(v.amount);
           if (v.type === 'RECEIPT') {
-            totalPaid += amt;
-            const headLower = (v.head || '').toLowerCase();
-            if (headLower.includes('down') || headLower.includes('booking') || headLower.includes('token')) {
-              hasDownPaymentReceipt = true;
-            }
-          } else if (v.type === 'PAYMENT' && (v.head === 'Advance Return' || vParty.includes('customer') || nameMatch)) {
-            totalPaid -= amt;
+            totalPaid += amt; // Cash Receipt Voucher (CRV) se wasool shuda raqam plus hogi
+          } else if (v.type === 'PAYMENT') {
+            totalPaid -= amt; // Agar customer ko koi wapsi / refund di ho to minus hogi
           }
         }
       });
-
-      // 3. Registered Down Payment (Counts the booking down payment if no separate receipt was entered)
-      if (!hasDownPaymentReceipt) {
-        const dp = parseNumericValue(cust.financials?.downPayment || cust.financials?.stages?.booking || 0);
-        totalPaid += dp;
-      }
 
       return Math.max(0, totalPaid);
     }
@@ -12592,7 +12555,6 @@ loadLicenseSettings();
         allPaymentsData.unshift(paymentRecord);
         updatePaymentSummaryMetrics();
         filterPaymentsTable();
-        updateDashboardChartsAndStats(); // Immediately refreshes the dashboard counters
 
         downloadPaymentReceiptPDF(paymentRecord);
 
@@ -15427,6 +15389,7 @@ async function saveCashDrawerEntry(e) {
   const voucherRecord = {
     voucherNo: (type === 'IN') ? 'CRV-' + Math.floor(1000 + Math.random() * 9000) : 'CPV-' + Math.floor(1000 + Math.random() * 9000),
     type: (type === 'IN') ? 'RECEIPT' : 'PAYMENT',
+    mode: 'Cash',
     date: new Date().toISOString().split('T')[0],
     party: person,
     head: (type === 'IN') ? 'Cash Drawer Inflow' : 'Owner Drawing / Handover',
@@ -16202,85 +16165,92 @@ function updateDashboardChartsAndStats() {
   if (document.getElementById('statBookedSoldFlats')) document.getElementById('statBookedSoldFlats').textContent = bookedFlats;
 
   // 2. Financial Collections & Balance Calculation
- // 2. Financial Collections & Balance Calculation
   let customerCollections = 0;
   let bankBal = 0;
+  let cashBal = 0;
   let siteExpTotal = 0;
   let officeExpTotal = 0;
 
-  // A. Customer Payments Received (Includes Down Payments of all 16 Booked Flats + Installments + Receipts)
-  (allCustomersData || []).forEach(c => {
-    const paid = getCustomerPaidTotal(c);
-    customerCollections += paid;
-  });
-
-  // Include any standalone payments not linked directly to a customer profile
+  // A. Collected Customer Payments (Bank Transfer/Cheque -> Bank, Cash -> Cash)
   (allPaymentsData || []).forEach(p => {
-    const isLinked = (allCustomersData || []).some(c => 
-      c.id === p.customerId || 
-      (c.flatNo && String(c.flatNo).trim().toLowerCase() === String(p.flatNo).trim().toLowerCase())
-    );
-    if (!isLinked) {
-      customerCollections += parseNumericValue(p.amount);
+    const amt = parseFloat(p.amount) || 0;
+    customerCollections += amt;
+    if (p.mode === 'Cash') {
+      cashBal += amt;
+    } else {
+      bankBal += amt; // Online Bank Transfer, Cheque, Pay Order
     }
   });
 
-  // Customer collections added to Bank Balance
-  bankBal += customerCollections;
-
-  // B. Vouchers & Capital Funds
+  // B. Vouchers & Capital Funds (CPV aur CRV)
   (allCashVouchersData || []).forEach(v => {
     const amt = parseFloat(v.amount) || 0;
+    const isExplicitCash = (
+      v.mode === 'Cash' ||
+      v.head === 'Cash Drawer Inflow' ||
+      v.head === 'Owner Drawing / Handover'
+    );
+
     if (v.type === 'RECEIPT') {
-      bankBal += amt; // Capital / Partner Inflow
+      if (isExplicitCash) {
+        cashBal += amt;
+      } else {
+        bankBal += amt; // Partner Capital, Investor Funds, Bank Receipts
+      }
     } else if (v.type === 'PAYMENT') {
-      bankBal -= amt; // Bank Outflow
-      if (v.head === 'Site Expense') {
-        siteExpTotal += amt;
-      } else if (v.head === 'Office Expense') {
+      if (isExplicitCash) {
+        cashBal -= amt;
+      } else {
+        bankBal -= amt; // Bank se adaigi
+      }
+
+      // Dashboard Cards update: Sirf Site/Construction se mutalliq CPVs Site Expense mein plus honge (Owner Drawing / Advance Return nahi)
+      if (v.head === 'Office Expense') {
         officeExpTotal += amt;
+      } else if (
+        v.head === 'Site Expense' ||
+        v.head === 'Contractor Payment' ||
+        v.head === 'Vendor / Material Bill' ||
+        v.head === 'Labour Wages' ||
+        v.head === 'Miscellaneous'
+      ) {
+        siteExpTotal += amt;
       }
     }
   });
 
-  // C. Site Construction Expenses (Deducted from Bank Balance)
+  // C. Site Expenses Minus Karein (Construction ke heavy expenses Bank se minus aur Site Expense card mein plus)
   (allSiteExpensesData || []).forEach(se => {
     const paid = parseFloat(se.paidAmount) || 0;
     siteExpTotal += paid;
-    bankBal -= paid;
+    bankBal -= paid; // Bank balance se construction expenses minus
   });
 
-  // D. Material Purchases (Deducted from Bank Balance)
+  // D. Office Petty Cash In (Bank se nikal kar Office Cash Drawer mein gaya -> Bank se minus, Cash mein plus)
+  (allOfficeCashInData || []).forEach(cin => {
+    const amt = parseFloat(cin.amount) || 0;
+    cashBal += amt;
+    bankBal -= amt;
+  });
+
+  // E. Office Expenses (Petty Cash / Cash Balance se minus, Bank se nahi)
+  (allOfficeExpensesData || []).forEach(oe => {
+    const paid = parseFloat(oe.paidAmount) || 0;
+    officeExpTotal += paid;
+    cashBal -= paid; // Office Cash In Hand se minus
+  });
+
+  // F. Purchases (Material Supplier Payments)
   (allPurchaserData || []).forEach(pur => {
     const paid = parseFloat(pur.paid || pur.paidAmount) || 0;
     if (paid > 0) {
-      bankBal -= paid;
+      if (pur.paymentMethod === 'Cash') {
+        cashBal -= paid;
+      } else {
+        bankBal -= paid; // Cheque / Bank Transfer
+      }
     }
   });
-
-  // E. PETTY CASH BOOK RECORD & BANK DEDUCTION LOGIC
-  // 1. Total Petty Cash funds received (Office Cash In from Boss/Bank)
-  let totalPettyCashIn = 0;
-  (allOfficeCashInData || []).forEach(cin => {
-    totalPettyCashIn += parseFloat(cin.amount) || 0;
-  });
-
-  // 2. Total Office Expenses paid out of Petty Cash
-  let totalPettyCashOut = 0;
-  (allOfficeExpensesData || []).forEach(oe => {
-    const paid = parseFloat(oe.paidAmount) || 0;
-    totalPettyCashOut += paid;
-    officeExpTotal += paid;
-  });
-
-  // 3. Current Petty Cash Book Balance (Office Cash in Hand)
-  const pettyCashBalance = totalPettyCashIn - totalPettyCashOut;
-
-  // 4. Deduct Petty Cash Funds from Bank Balance (as cash was drawn from the bank)
-  bankBal -= totalPettyCashIn;
-
-  // 5. Cash Balance on Dashboard will now directly show the Petty Cash Book balance
-  const cashBal = pettyCashBalance;
 
   // Cards Update
   if (document.getElementById('dashTotalInflow')) {
