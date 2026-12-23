@@ -2416,8 +2416,8 @@
               <div id="statBookedSoldFlats" style="font-size: 24px; font-weight: 900; color: #0f172a;">0</div>
             </div>
 
-           <!-- Card 4: Customer Payments Received -->
-            <div style="background: #ffffff; border: 1.5px solid #f0fdf4; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
+           <!-- Card 4: Customer Payments Received (Click -> Payment Details & Ledger) -->
+            <div onclick="openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'paymentDetails', 'subPaymentDetails')" style="background: #ffffff; border: 1.5px solid #f0fdf4; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 24px rgba(5,150,105,0.12)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.02)';" title="Open Customer Payments Ledger">
               <div style="width: 42px; height: 42px; border-radius: 12px; background: #d1fae5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 19px; margin-bottom: 12px;">
                 <i class="fa-solid fa-money-bill-wave"></i>
               </div>
@@ -2425,8 +2425,8 @@
               <div id="dashTotalInflow" style="font-size: 20px; font-weight: 900; color: #0f172a; white-space: nowrap;">Rs. 0</div>
             </div>
 
-            <!-- Card 5: Site Expenses -->
-            <div style="background: #ffffff; border: 1.5px solid #fff1f2; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
+            <!-- Card 5: Site Expenses (Click -> Site Expense Details & Ledger) -->
+            <div onclick="openAndSwitch('reportsSubmenu', 'navReportsParent', 'siteExpenseDetails', 'subReportSiteExpenses')" style="background: #ffffff; border: 1.5px solid #fff1f2; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 24px rgba(225,29,72,0.12)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.02)';" title="Open Site Expenses Module">
               <div style="width: 42px; height: 42px; border-radius: 12px; background: #ffe4e6; color: #e11d48; display: flex; align-items: center; justify-content: center; font-size: 19px; margin-bottom: 12px;">
                 <i class="fa-solid fa-helmet-safety"></i>
               </div>
@@ -2434,8 +2434,8 @@
               <div id="dashTotalExpenses" style="font-size: 20px; font-weight: 900; color: #0f172a; white-space: nowrap;">Rs. 0</div>
             </div>
 
-            <!-- Card 6: Office Expenses -->
-            <div style="background: #ffffff; border: 1.5px solid #fffbeb; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
+            <!-- Card 6: Office Expenses (Click -> Office Expense Details & Ledger) -->
+            <div onclick="openAndSwitch('reportsSubmenu', 'navReportsParent', 'officeExpenseDetails', 'subReportOfficeExpenses')" style="background: #ffffff; border: 1.5px solid #fffbeb; border-radius: 18px; padding: 18px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 24px rgba(217,119,6,0.12)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(0,0,0,0.02)';" title="Open Office Expenses Module">
               <div style="width: 42px; height: 42px; border-radius: 12px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 19px; margin-bottom: 12px;">
                 <i class="fa-solid fa-briefcase"></i>
               </div>
@@ -16164,7 +16164,7 @@ function updateDashboardChartsAndStats() {
   if (document.getElementById('statAvailableFlats')) document.getElementById('statAvailableFlats').textContent = (allFlatsData.length > 0) ? availFlats : totalFlats;
   if (document.getElementById('statBookedSoldFlats')) document.getElementById('statBookedSoldFlats').textContent = bookedFlats;
 
-  // 2. Financial Collections & Balance Calculation
+ // 2. Financial Collections & Balance Calculation
   let customerCollections = 0;
   let bankBal = 0;
   let cashBal = 0;
@@ -16197,47 +16197,72 @@ function updateDashboardChartsAndStats() {
       } else {
         bankBal += amt; // Partner Capital, Investor Funds, Bank Receipts
       }
+
+      // Customer CRVs ko Customer Payments card (#dashTotalInflow) mein plus karein
+      const vParty = (v.party || '').toLowerCase().trim();
+      const vNarr = (v.narration || '').toLowerCase().trim();
+      const vPartyClean = typeof extractCleanAccName === 'function' ? extractCleanAccName(v.party) : vParty;
+      const isNonCustomer = (
+        v.head === 'Partner Capital Fund' ||
+        v.head === 'Cash Drawer Inflow' ||
+        vParty.includes('(capital') ||
+        vParty.includes('(vendor') ||
+        vParty.includes('(contractor') ||
+        vParty.includes('(staff')
+      );
+
+      const matchedCustomer = !isNonCustomer && (allCustomersData || []).some(c => {
+        const o1 = c.firstOwner || c.secondOwner || {};
+        const rawName = (o1.name || '').trim().toLowerCase();
+        const cleanName = typeof extractCleanAccName === 'function' ? extractCleanAccName(o1.name) : rawName;
+        const flatDigits = (c.flatNo || '').toLowerCase().replace(/[^\d]/g, '');
+
+        const isNameMatch = rawName && (
+          vParty === rawName ||
+          vPartyClean === cleanName ||
+          vParty.includes(rawName) ||
+          (cleanName && vParty.includes(cleanName))
+        );
+        const isFlatMatch = flatDigits && (vParty.includes(flatDigits) || (vNarr.includes('flat') && vNarr.includes(flatDigits)));
+        return isNameMatch || isFlatMatch;
+      });
+
+      if (v.head === 'Customer Booking / Token' || vParty.includes('(customer') || matchedCustomer) {
+        customerCollections += amt;
+      }
     } else if (v.type === 'PAYMENT') {
       if (isExplicitCash) {
         cashBal -= amt;
       } else {
-        bankBal -= amt; // Bank se adaigi
+        bankBal -= amt; // Bank se adaigi (CPV_Site Expense 1,660,000 yahan Bank se minus hoga)
       }
 
-      // Dashboard Cards update: Sirf Site/Construction se mutalliq CPVs Site Expense mein plus honge (Owner Drawing / Advance Return nahi)
+      // Sirf Office Expense CPV office card mein jayega; Site Expense card mein CPV plus nahi hoga
       if (v.head === 'Office Expense') {
         officeExpTotal += amt;
-      } else if (
-        v.head === 'Site Expense' ||
-        v.head === 'Contractor Payment' ||
-        v.head === 'Vendor / Material Bill' ||
-        v.head === 'Labour Wages' ||
-        v.head === 'Miscellaneous'
-      ) {
-        siteExpTotal += amt;
       }
     }
   });
 
-  // C. Site Expenses Minus Karein (Construction ke heavy expenses Bank se minus aur Site Expense card mein plus)
+  // C. Site Expenses (Site Expenses Module = 66,263,900 aur Bank se minus)
   (allSiteExpensesData || []).forEach(se => {
     const paid = parseFloat(se.paidAmount) || 0;
     siteExpTotal += paid;
-    bankBal -= paid; // Bank balance se construction expenses minus
+    bankBal -= paid;
   });
 
-  // D. Office Petty Cash In (Bank se nikal kar Office Cash Drawer mein gaya -> Bank se minus, Cash mein plus)
+  // D. Office Petty Cash In (Bank se nikal kar Office Cash Drawer mein gaya = 4,576,210 -> Bank se minus, Cash mein plus)
   (allOfficeCashInData || []).forEach(cin => {
     const amt = parseFloat(cin.amount) || 0;
     cashBal += amt;
     bankBal -= amt;
   });
 
-  // E. Office Expenses (Petty Cash / Cash Balance se minus, Bank se nahi)
+  // E. Office Expenses (Petty Cash / Cash Balance se minus = 4,545,400)
   (allOfficeExpensesData || []).forEach(oe => {
     const paid = parseFloat(oe.paidAmount) || 0;
     officeExpTotal += paid;
-    cashBal -= paid; // Office Cash In Hand se minus
+    cashBal -= paid;
   });
 
   // F. Purchases (Material Supplier Payments)
