@@ -4079,11 +4079,17 @@
             <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 16px;">Account Ledger</h2>
             
             <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
-              <!-- 1. Searchable Account Input with Datalist (Designations Included) -->
-              <div style="flex: 2; min-width: 220px;">
+              <!-- 1. Smart Searchable Account Dropdown (e.g. Asif (Customer - Flat 401)) -->
+              <div id="alAccountSearchWrapper" style="flex: 2; min-width: 240px; position: relative;">
                 <label style="font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 5px;">Account (Search / Select)</label>
-                <input type="text" id="alFilterAccount" list="alAccountDatalist" oninput="renderAccountLedgerReport()" placeholder="Search name or designation..." style="width: 100%; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; font-weight: 600; outline: none; background: #ffffff; color: #0f172a;" autocomplete="off" />
-                <datalist id="alAccountDatalist"></datalist>
+                <div style="position: relative; display: flex; align-items: center;">
+                  <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; color: #94a3b8; font-size: 13px; pointer-events: none;"></i>
+                  <input type="text" id="alFilterAccount" onfocus="openAccountLedgerDropdown()" oninput="onAccountLedgerSearchInput()" placeholder="Search e.g. Asif (Customer - Flat 401)..." style="width: 100%; padding: 9px 32px 9px 34px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; font-weight: 600; outline: none; background: #ffffff; color: #0f172a;" autocomplete="off" />
+                  <button type="button" onclick="clearAccountLedgerSearch()" title="Clear Search" style="position: absolute; right: 8px; background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 13px; padding: 4px;">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+                <div id="alAccountDropdownList" style="display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; max-height: 250px; overflow-y: auto; z-index: 9999; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);"></div>
               </div>
 
               <!-- 2. Date From (Naya Option) -->
@@ -16659,45 +16665,148 @@ async function confirmQuickPayPurchase() {
   }
 }
 
-function initAccountLedgerView() {
-  const datalist = document.getElementById('alAccountDatalist');
-  const accInput = document.getElementById('alFilterAccount');
-  
-  if (datalist) {
-    datalist.innerHTML = '';
-    const accSet = new Set();
-    accSet.add('All Accounts (Consolidated)');
+function buildAccountLedgerOptionsList() {
+  const uniqueMap = new Map();
 
-    // 1. Account List se Naam aur Designation (e.g. Farooq Boss (Capital / Owner))
-    (allAccountsData || []).forEach(a => {
-      if (a.name) {
-        const desig = a.type ? ` (${a.type})` : '';
-        accSet.add(`${a.name}${desig}`);
+  // 1. Sab se pehle Customers (Format: Asif (Customer - Flat 401))
+  (allCustomersData || []).forEach(c => {
+    const o1 = c.firstOwner || c.secondOwner || {};
+    if (o1.name) {
+      const cleanName = o1.name.trim();
+      const flatLabel = c.flatNo ? `Flat ${c.flatNo}` : 'Flat -';
+      const displayLabel = `${cleanName} (Customer - ${flatLabel})`;
+      const key = `${cleanName.toLowerCase()}|customer|${String(c.flatNo || '').toLowerCase()}`;
+      if (!uniqueMap.has(key)) {
+        uniqueMap.set(key, displayLabel);
       }
+    }
+  });
+
+  // 2. Account List (Vendor, Contractor, Staff, Capital/Owner, Customer)
+  (allAccountsData || []).forEach(a => {
+    if (a.name) {
+      const cleanName = a.name.trim();
+      const desig = a.type || 'Account';
+      // Agar Customer pehle se Flat No ke sath add ho chuka hai to duplicate "Customer" na banayein
+      const hasCustomerWithFlat = (desig === 'Customer') && Array.from(uniqueMap.keys()).some(k => k.startsWith(cleanName.toLowerCase() + '|customer|'));
+      if (!hasCustomerWithFlat) {
+        const key = `${cleanName.toLowerCase()}|${desig.toLowerCase()}`;
+        if (!uniqueMap.has(key)) {
+          uniqueMap.set(key, `${cleanName} (${desig})`);
+        }
+      }
+    }
+  });
+
+  // 3. Purchases Vendors (Agar Account List mein na ho)
+  (allPurchaserData || []).forEach(p => {
+    if (p.vendor) {
+      const baseVendor = p.vendor.replace(/\s*\(.*?\)\s*/g, '').trim();
+      const alreadyExists = Array.from(uniqueMap.values()).some(val => val.toLowerCase().startsWith(baseVendor.toLowerCase() + ' ('));
+      if (baseVendor && !alreadyExists) {
+        const key = `${baseVendor.toLowerCase()}|vendor`;
+        if (!uniqueMap.has(key)) {
+          uniqueMap.set(key, `${baseVendor} (Vendor / Supplier)`);
+        }
+      }
+    }
+  });
+
+  // A-to-Z tarteeb aur top par All Accounts (Consolidated)
+  const sortedItems = Array.from(uniqueMap.values()).sort((a, b) => a.localeCompare(b));
+  return ['All Accounts (Consolidated)', ...sortedItems];
+}
+
+function renderAccountLedgerDropdown(query = '') {
+  const dropdown = document.getElementById('alAccountDropdownList');
+  if (!dropdown) return;
+
+  const allOptions = buildAccountLedgerOptionsList();
+  const q = (query || '').toLowerCase().trim();
+
+  let matched = allOptions;
+  if (q && !q.includes('all accounts')) {
+    const qTokens = q
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(tok => (typeof normalizeTypeKeyword === 'function' ? normalizeTypeKeyword(tok) : '') || tok);
+
+    matched = allOptions.filter(item => {
+      const itemLower = item.toLowerCase();
+      return qTokens.every(tok => itemLower.includes(tok));
     });
 
-    // 2. Customers List
-    (allCustomersData || []).forEach(c => {
-      const o1 = c.firstOwner || c.secondOwner || {};
-      if (o1.name) {
-        accSet.add(`${o1.name} (Customer - Flat ${c.flatNo || ''})`);
-      }
-    });
-
-    // 3. Purchases Vendors
-    (allPurchaserData || []).forEach(p => {
-      if (p.vendor) {
-        accSet.add(p.vendor);
-      }
-    });
-
-    accSet.forEach(item => {
-      const opt = document.createElement('option');
-      opt.value = item;
-      datalist.appendChild(opt);
+    matched.sort((a, b) => {
+      const aStarts = a.toLowerCase().startsWith(qTokens[0] || q) ? 0 : 1;
+      const bStarts = b.toLowerCase().startsWith(qTokens[0] || q) ? 0 : 1;
+      if (aStarts !== bStarts) return aStarts - bStarts;
+      return a.localeCompare(b);
     });
   }
 
+  dropdown.innerHTML = '';
+
+  if (matched.length === 0) {
+    dropdown.innerHTML = `<div style="padding: 12px 14px; font-size: 13px; color: #64748b; text-align: center;">Koi account nahi mila</div>`;
+    dropdown.style.display = 'block';
+    return;
+  }
+
+  matched.forEach(item => {
+    const row = document.createElement('div');
+    row.style.cssText = 'padding: 10px 14px; font-size: 13px; font-weight: 600; color: #0f172a; cursor: pointer; border-bottom: 1px solid #f1f5f9; transition: background 0.15s;';
+    row.textContent = item;
+    row.onmouseover = function() { this.style.background = '#eff6ff'; this.style.color = '#1d4ed8'; };
+    row.onmouseout = function() { this.style.background = '#ffffff'; this.style.color = '#0f172a'; };
+    row.onmousedown = function(e) {
+      e.preventDefault(); // Focus lost hone se pehle select karein
+      selectAccountLedgerOption(item);
+    };
+    dropdown.appendChild(row);
+  });
+
+  dropdown.style.display = 'block';
+}
+
+function openAccountLedgerDropdown() {
+  const accInput = document.getElementById('alFilterAccount');
+  renderAccountLedgerDropdown(accInput ? accInput.value : '');
+}
+
+function onAccountLedgerSearchInput() {
+  const accInput = document.getElementById('alFilterAccount');
+  renderAccountLedgerDropdown(accInput ? accInput.value : '');
+  renderAccountLedgerReport();
+}
+
+function selectAccountLedgerOption(value) {
+  const accInput = document.getElementById('alFilterAccount');
+  const dropdown = document.getElementById('alAccountDropdownList');
+  if (accInput) accInput.value = value;
+  if (dropdown) dropdown.style.display = 'none';
+  renderAccountLedgerReport();
+}
+
+function clearAccountLedgerSearch() {
+  const accInput = document.getElementById('alFilterAccount');
+  const dropdown = document.getElementById('alAccountDropdownList');
+  if (accInput) accInput.value = '';
+  if (dropdown) dropdown.style.display = 'none';
+  renderAccountLedgerReport();
+}
+
+// Bahar click karne par dropdown band ho jaye
+document.addEventListener('click', function(e) {
+  const wrapper = document.getElementById('alAccountSearchWrapper');
+  const dropdown = document.getElementById('alAccountDropdownList');
+  if (wrapper && dropdown && !wrapper.contains(e.target)) {
+    dropdown.style.display = 'none';
+  }
+});
+
+function initAccountLedgerView() {
+  const dropdown = document.getElementById('alAccountDropdownList');
+  if (dropdown) dropdown.style.display = 'none';
   renderAccountLedgerReport();
 }
 
@@ -16734,6 +16843,99 @@ function isLedgerAccountMatch(recordName, cleanTargetName) {
          cleanTargetName.includes(cleanRecord);
 }
 
+function normalizeTypeKeyword(word) {
+  const w = (word || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (w === 'other' || w === 'others') return 'other';
+  if (w === 'customer' || w === 'customers') return 'customer';
+  if (w === 'vendor' || w === 'vendors' || w === 'supplier' || w === 'suppliers') return 'vendor';
+  if (w === 'contractor' || w === 'contractors') return 'contractor';
+  if (w === 'staff' || w === 'staffs' || w === 'employee' || w === 'employees') return 'staff';
+  if (w === 'capital' || w === 'owner' || w === 'owners' || w === 'partner' || w === 'partners') return 'capital';
+  return '';
+}
+
+function parseLedgerAccountQuery(rawStr) {
+  const raw = (rawStr || '').trim();
+  let typeFilter = '';
+  let flatFilter = '';
+
+  const bracketMatches = raw.match(/\(([^)]+)\)/g) || [];
+  bracketMatches.forEach(b => {
+    const inner = b.toLowerCase();
+    if (inner.includes('other')) typeFilter = 'other';
+    else if (inner.includes('customer')) typeFilter = 'customer';
+    else if (inner.includes('vendor') || inner.includes('supplier')) typeFilter = 'vendor';
+    else if (inner.includes('contractor')) typeFilter = 'contractor';
+    else if (inner.includes('staff')) typeFilter = 'staff';
+    else if (inner.includes('capital') || inner.includes('owner')) typeFilter = 'capital';
+
+    const flatMatch = inner.match(/flat\s*[-#:]?\s*([a-z0-9-]+)/i);
+    if (flatMatch && flatMatch[1] && flatMatch[1] !== '-') {
+      flatFilter = flatMatch[1].toLowerCase();
+    }
+  });
+
+  const withoutBrackets = raw.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const words = withoutBrackets.split(' ').filter(Boolean);
+  const nameWords = [];
+
+  words.forEach(w => {
+    const detectedType = normalizeTypeKeyword(w);
+    if (detectedType && !typeFilter) {
+      typeFilter = detectedType;
+    } else {
+      nameWords.push(w);
+    }
+  });
+
+  const cleanName = extractCleanAccName(nameWords.join(' '));
+  return { cleanName, typeFilter, flatFilter };
+}
+
+function detectVoucherPartyType(v) {
+  const pStr = (v.party || '').toLowerCase();
+  if (pStr.includes('(other')) return 'other';
+  if (pStr.includes('(customer')) return 'customer';
+  if (pStr.includes('(vendor') || pStr.includes('(supplier')) return 'vendor';
+  if (pStr.includes('(contractor')) return 'contractor';
+  if (pStr.includes('(staff')) return 'staff';
+  if (pStr.includes('(capital') || pStr.includes('(owner')) return 'capital';
+
+  const cleanP = extractCleanAccName(v.party);
+  if (cleanP) {
+    const accMatch = (allAccountsData || []).find(a => extractCleanAccName(a.name) === cleanP);
+    if (accMatch && accMatch.type) {
+      const t = accMatch.type.toLowerCase();
+      if (t.includes('other')) return 'other';
+      if (t.includes('customer')) return 'customer';
+      if (t.includes('vendor') || t.includes('supplier')) return 'vendor';
+      if (t.includes('contractor')) return 'contractor';
+      if (t.includes('staff')) return 'staff';
+      if (t.includes('capital') || t.includes('owner')) return 'capital';
+    }
+    const custMatch = (allCustomersData || []).find(c => {
+      const o1 = c.firstOwner || c.secondOwner || {};
+      return extractCleanAccName(o1.name) === cleanP;
+    });
+    if (custMatch) return 'customer';
+  }
+
+  if (v.head === 'Customer Booking / Token') return 'customer';
+  if (v.head === 'Vendor / Material Bill') return 'vendor';
+  if (v.head === 'Contractor Payment') return 'contractor';
+  if (v.head === 'Partner Capital Fund') return 'capital';
+  return '';
+}
+
+function matchesLedgerFilterTarget(entryName, entryType, entryFlat, parsed) {
+  if (parsed.typeFilter && entryType !== parsed.typeFilter) return false;
+  if (parsed.flatFilter && entryFlat && String(entryFlat).toLowerCase() !== parsed.flatFilter) return false;
+  if (parsed.cleanName) {
+    return isLedgerAccountMatch(entryName, parsed.cleanName);
+  }
+  return !!parsed.typeFilter;
+}
+
 function renderAccountLedgerReport() {
   const rawAcc = document.getElementById('alFilterAccount')?.value.trim() || '';
   const dateFrom = document.getElementById('alFilterDateFrom')?.value;
@@ -16745,7 +16947,7 @@ function renderAccountLedgerReport() {
   if (!tbody) return;
 
   const isAll = (!rawAcc || rawAcc === 'ALL' || rawAcc.toLowerCase().includes('consolidated') || rawAcc.toLowerCase().includes('all accounts'));
-  const cleanTargetName = isAll ? '' : extractCleanAccName(rawAcc);
+  const parsed = isAll ? { cleanName: '', typeFilter: '', flatFilter: '' } : parseLedgerAccountQuery(rawAcc);
 
   if (heading) {
     heading.textContent = isAll 
@@ -16755,9 +16957,9 @@ function renderAccountLedgerReport() {
 
   let ledgerEntries = [];
 
- // (1) Customer Receipts
+  // (1) Customer Receipts
   (allPaymentsData || []).forEach(p => {
-    if (isAll || isLedgerAccountMatch(p.customerName, cleanTargetName)) {
+    if (isAll || matchesLedgerFilterTarget(p.customerName, 'customer', p.flatNo, parsed)) {
       ledgerEntries.push({
         date: p.date,
         ref: p.receiptNo || 'BH-REC',
@@ -16770,7 +16972,7 @@ function renderAccountLedgerReport() {
 
   // (2) Supplier Purchases
   (allPurchaserData || []).forEach(pur => {
-    if (isAll || isLedgerAccountMatch(pur.vendor, cleanTargetName)) {
+    if (isAll || matchesLedgerFilterTarget(pur.vendor, 'vendor', '', parsed)) {
       const total = parseFloat(pur.total || pur.totalAmount) || 0;
       const paid = parseFloat(pur.paid || pur.paidAmount) || 0;
 
@@ -16786,7 +16988,11 @@ function renderAccountLedgerReport() {
 
   // (3) Cash Vouchers (CPV & CRV)
   (allCashVouchersData || []).forEach(v => {
-    if (isAll || isLedgerAccountMatch(v.party, cleanTargetName)) {
+    const vType = detectVoucherPartyType(v);
+    const vFlatMatch = (v.party || '').match(/flat\s*[-#:]?\s*([a-z0-9-]+)/i);
+    const vFlat = vFlatMatch ? vFlatMatch[1] : '';
+
+    if (isAll || matchesLedgerFilterTarget(v.party, vType, vFlat, parsed)) {
       const amt = parseFloat(v.amount) || 0;
       ledgerEntries.push({
         date: v.date,
@@ -16872,16 +17078,19 @@ function downloadAccountLedgerPDF() {
   const compLogo = comp.logo || settingLogoBase64 || '';
 
   const isAll = (!selectedAcc || selectedAcc === 'ALL' || selectedAcc.toLowerCase().includes('consolidated') || selectedAcc.toLowerCase().includes('all accounts'));
-  const cleanTargetName = isAll ? '' : extractCleanAccName(selectedAcc);
+  const parsed = isAll ? { cleanName: '', typeFilter: '', flatFilter: '' } : parseLedgerAccountQuery(selectedAcc);
 
   // Selected Account ki extra details dhoondna
   let accMeta = null;
-  if (!isAll) {
-    accMeta = (allAccountsData || []).find(a => extractCleanAccName(a.name) === cleanTargetName);
-    if (!accMeta) {
+  if (!isAll && parsed.cleanName) {
+    accMeta = (allAccountsData || []).find(a =>
+      extractCleanAccName(a.name) === parsed.cleanName &&
+      (!parsed.typeFilter || (a.type || '').toLowerCase().includes(parsed.typeFilter))
+    );
+    if (!accMeta && (!parsed.typeFilter || parsed.typeFilter === 'customer')) {
       const cust = (allCustomersData || []).find(c => {
         const o1 = c.firstOwner || c.secondOwner || {};
-        return extractCleanAccName(o1.name) === cleanTargetName;
+        return extractCleanAccName(o1.name) === parsed.cleanName;
       });
       if (cust) {
         const o = cust.firstOwner || cust.secondOwner || {};
@@ -16895,7 +17104,7 @@ function downloadAccountLedgerPDF() {
 
   // 1. Customer Receipts
   (allPaymentsData || []).forEach(p => {
-    if (isAll || isLedgerAccountMatch(p.customerName, cleanTargetName)) {
+    if (isAll || matchesLedgerFilterTarget(p.customerName, 'customer', p.flatNo, parsed)) {
       ledgerEntries.push({
         date: p.date,
         ref: p.receiptNo || 'BH-REC',
@@ -16908,7 +17117,7 @@ function downloadAccountLedgerPDF() {
 
   // 2. Supplier Purchases
   (allPurchaserData || []).forEach(pur => {
-    if (isAll || isLedgerAccountMatch(pur.vendor, cleanTargetName)) {
+    if (isAll || matchesLedgerFilterTarget(pur.vendor, 'vendor', '', parsed)) {
       const total = parseFloat(pur.total || pur.totalAmount) || 0;
       const paid = parseFloat(pur.paid || pur.paidAmount) || 0;
       ledgerEntries.push({
@@ -16923,7 +17132,11 @@ function downloadAccountLedgerPDF() {
 
   // 3. Cash Vouchers (CPV & CRV)
   (allCashVouchersData || []).forEach(v => {
-    if (isAll || isLedgerAccountMatch(v.party, cleanTargetName)) {
+    const vType = detectVoucherPartyType(v);
+    const vFlatMatch = (v.party || '').match(/flat\s*[-#:]?\s*([a-z0-9-]+)/i);
+    const vFlat = vFlatMatch ? vFlatMatch[1] : '';
+
+    if (isAll || matchesLedgerFilterTarget(v.party, vType, vFlat, parsed)) {
       const amt = parseFloat(v.amount) || 0;
       ledgerEntries.push({
         date: v.date,
