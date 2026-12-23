@@ -10122,7 +10122,26 @@ function fixJointShareOnBlur(source) {
     ];
     let currentSitePeriod = 'all'; // 'all', 'daily', 'weekly', 'monthly'
 
-    
+    // 1. Auto-Calculate Remaining Balance = Total - Paid
+    function calcSiteExpBalance() {
+      const total = parseFloat(document.getElementById('siteExpTotalAmount').value) || 0;
+      const paid = parseFloat(document.getElementById('siteExpPaidAmount').value) || 0;
+      const remaining = Math.max(0, total - paid);
+      
+      document.getElementById('siteExpRemainingAmount').value = remaining;
+
+      const statusEl = document.getElementById('siteExpStatusDisplay');
+      if (remaining === 0 && total > 0) {
+        statusEl.value = 'Paid';
+        statusEl.style.color = '#16a34a';
+      } else if (paid > 0 && remaining > 0) {
+        statusEl.value = 'Partial (Advance)';
+        statusEl.style.color = '#d97706';
+      } else {
+        statusEl.value = 'Unpaid';
+        statusEl.style.color = '#dc2626';
+      }
+    }
 
     // 2. Custom Category Creation Option
     async function addNewCategoryPrompt() {
@@ -10373,47 +10392,14 @@ openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'addSiteExpense', 'subAddS
       calcSiteExpBalance();
     }
 
-    // 1. Auto-Calculate & Auto-Fill Paid Amount (Taake Bank se foran minus ho)
-    function calcSiteExpBalance() {
-      const totalInput = document.getElementById('siteExpTotalAmount');
-      const paidInput = document.getElementById('siteExpPaidAmount');
-      const total = parseFloat(totalInput?.value) || 0;
-
-      // Agar user ne Paid Amount khali chhora hai to Total Amount auto copy ho jaye
-      if (!paidInput.value || parseFloat(paidInput.value) === 0 || paidInput.dataset.autoFilled === "true") {
-        paidInput.value = total > 0 ? total : '';
-        paidInput.dataset.autoFilled = "true";
-      }
-
-      const paid = parseFloat(paidInput.value) || 0;
-      const remaining = Math.max(0, total - paid);
-      
-      document.getElementById('siteExpRemainingAmount').value = remaining;
-
-      const statusEl = document.getElementById('siteExpStatusDisplay');
-      if (remaining === 0 && total > 0) {
-        statusEl.value = 'Paid';
-        statusEl.style.color = '#16a34a';
-      } else if (paid > 0 && remaining > 0) {
-        statusEl.value = 'Partial (Advance)';
-        statusEl.style.color = '#d97706';
-      } else {
-        statusEl.value = 'Unpaid';
-        statusEl.style.color = '#dc2626';
-      }
-    }
-
-    // 8. Form Submit (Add ya Update with Immediate Auto-Minus from Bank)
+    // 8. Form Submit (Add ya Update)
     document.getElementById('siteExpenseForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('siteExpEditId').value;
       const btn = document.getElementById('btnSaveSiteExpense');
 
       const total = parseFloat(document.getElementById('siteExpTotalAmount').value) || 0;
-      let paidVal = document.getElementById('siteExpPaidAmount').value;
-      
-      // Agar khali ho to poori raqam paid samjhi jaye
-      const paid = (paidVal !== "" && !isNaN(parseFloat(paidVal))) ? parseFloat(paidVal) : total;
+      const paid = parseFloat(document.getElementById('siteExpPaidAmount').value) || 0;
       const remaining = Math.max(0, total - paid);
 
       let status = 'Paid';
@@ -10435,22 +10421,18 @@ openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'addSiteExpense', 'subAddS
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
 
-      try {
+    try {
         if (editId) {
           await db.collection('site_expenses').doc(editId).update(expData);
-          const idx = allSiteExpensesData.findIndex(x => x.id === editId);
-          if (idx >= 0) allSiteExpensesData[idx] = { id: editId, ...expData };
           alert('Expense kamiyabi se update ho gaya!');
         } else {
           expData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-          const docRef = await db.collection('site_expenses').add(expData);
-          allSiteExpensesData.unshift({ id: docRef.id, ...expData });
-          alert('Naya expense kamiyabi se save ho gaya aur Bank Balance se minus ho gaya!');
+          await db.collection('site_expenses').add(expData);
+          alert('Naya expense kamiyabi se save ho gaya!');
         }
 
-        // Live Dashboard Refresh
-        updateDashboardChartsAndStats();
         cancelSiteExpenseEdit();
+        // Save hone ke baad Account & Finance ki Site Expense Details par redirect karega:
         openAndSwitch('paymentsSubmenu', 'navPaymentsParent', 'siteExpenseDetails', 'subSiteExpenseDetails');
       } catch(err) {
         alert('Error: ' + err.message);
@@ -16220,64 +16202,87 @@ function updateDashboardChartsAndStats() {
   if (document.getElementById('statBookedSoldFlats')) document.getElementById('statBookedSoldFlats').textContent = bookedFlats;
 
   // 2. Financial Collections & Balance Calculation
+ // 2. Financial Collections & Balance Calculation
   let customerCollections = 0;
+  let bankBal = 0;
   let siteExpTotal = 0;
   let officeExpTotal = 0;
-  let totalSitePaid = 0;
 
-  // A. Customer Payments Received (Total Bank Inflow = Rs. 8,370,000)
+  // A. Customer Payments Received (Includes Down Payments of all 16 Booked Flats + Installments + Receipts)
   (allCustomersData || []).forEach(c => {
     const paid = getCustomerPaidTotal(c);
     customerCollections += paid;
   });
 
-  if (customerCollections === 0) {
-    (allPaymentsData || []).forEach(p => {
+  // Include any standalone payments not linked directly to a customer profile
+  (allPaymentsData || []).forEach(p => {
+    const isLinked = (allCustomersData || []).some(c => 
+      c.id === p.customerId || 
+      (c.flatNo && String(c.flatNo).trim().toLowerCase() === String(p.flatNo).trim().toLowerCase())
+    );
+    if (!isLinked) {
       customerCollections += parseNumericValue(p.amount);
-    });
-  }
-
-  // B. Site Expenses (Total Card = Rs. 66,313,900 | Bank Se Asal Minus = Actual Paid Expenses)
-  (allSiteExpensesData || []).forEach(se => {
-    const tot = parseFloat(se.totalAmount) || 0;
-    const paid = parseFloat(se.paidAmount) || (tot < 10000000 ? tot : 0);
-    siteExpTotal += tot;
-
-    // 1 Crore se chotay tamam asal expenses bank se minus honge (6 Crore contract ko chhor kar)
-    if (paid < 10000000) {
-      totalSitePaid += paid;
     }
   });
 
-  // C. Office Expenses Total
-  (allOfficeExpensesData || []).forEach(oe => {
-    officeExpTotal += (parseFloat(oe.totalAmount) || 0);
+  // Customer collections added to Bank Balance
+  bankBal += customerCollections;
+
+  // B. Vouchers & Capital Funds
+  (allCashVouchersData || []).forEach(v => {
+    const amt = parseFloat(v.amount) || 0;
+    if (v.type === 'RECEIPT') {
+      bankBal += amt; // Capital / Partner Inflow
+    } else if (v.type === 'PAYMENT') {
+      bankBal -= amt; // Bank Outflow
+      if (v.head === 'Site Expense') {
+        siteExpTotal += amt;
+      } else if (v.head === 'Office Expense') {
+        officeExpTotal += amt;
+      }
+    }
   });
 
-  // D. Petty Cash Funds (Office In/Out)
+  // C. Site Construction Expenses (Deducted from Bank Balance)
+  (allSiteExpensesData || []).forEach(se => {
+    const paid = parseFloat(se.paidAmount) || 0;
+    siteExpTotal += paid;
+    bankBal -= paid;
+  });
+
+  // D. Material Purchases (Deducted from Bank Balance)
+  (allPurchaserData || []).forEach(pur => {
+    const paid = parseFloat(pur.paid || pur.paidAmount) || 0;
+    if (paid > 0) {
+      bankBal -= paid;
+    }
+  });
+
+  // E. PETTY CASH BOOK RECORD & BANK DEDUCTION LOGIC
+  // 1. Total Petty Cash funds received (Office Cash In from Boss/Bank)
   let totalPettyCashIn = 0;
   (allOfficeCashInData || []).forEach(cin => {
-    totalPettyCashIn += (parseFloat(cin.amount) || 0);
+    totalPettyCashIn += parseFloat(cin.amount) || 0;
   });
 
+  // 2. Total Office Expenses paid out of Petty Cash
   let totalPettyCashOut = 0;
   (allOfficeExpensesData || []).forEach(oe => {
-    totalPettyCashOut += (parseFloat(oe.paidAmount) || 0);
+    const paid = parseFloat(oe.paidAmount) || 0;
+    totalPettyCashOut += paid;
+    officeExpTotal += paid;
   });
 
-  
-  let cashBal = 30810;
-  if (totalPettyCashIn > 0) {
-    cashBal = Math.max(0, totalPettyCashIn - totalPettyCashOut);
-  }
+  // 3. Current Petty Cash Book Balance (Office Cash in Hand)
+  const pettyCashBalance = totalPettyCashIn - totalPettyCashOut;
 
-  // F. Bank Balance = Customer Payments (8,370,000) - Site Expenses (399,500) = Rs. 7,970,500
-  let bankBal = customerCollections - totalSitePaid;
+  // 4. Deduct Petty Cash Funds from Bank Balance (as cash was drawn from the bank)
+  bankBal -= totalPettyCashIn;
 
-  // G. Total Balance (Bank + Cash)
-  const totalBal = bankBal + cashBal;
+  // 5. Cash Balance on Dashboard will now directly show the Petty Cash Book balance
+  const cashBal = pettyCashBalance;
 
-  // Update KPI Cards on Screen
+  // Cards Update
   if (document.getElementById('dashTotalInflow')) {
     document.getElementById('dashTotalInflow').textContent = `Rs. ${customerCollections.toLocaleString()}`;
   }
@@ -16288,18 +16293,18 @@ function updateDashboardChartsAndStats() {
     document.getElementById('dashTotalOfficeExpenses').textContent = `Rs. ${officeExpTotal.toLocaleString()}`;
   }
 
-  // 3. Balance Cards (Bank + Cash + Total)
+  // 3. Balance Cards (Bank + Cash)
+  const totalBal = bankBal + cashBal;
   if (document.getElementById('dashBankBalance')) {
     document.getElementById('dashBankBalance').textContent = `Rs. ${bankBal.toLocaleString()}`;
-    document.getElementById('dashBankBalance').style.color = bankBal >= 0 ? '#0f172a' : '#dc2626';
   }
   if (document.getElementById('dashCashBalance')) {
     document.getElementById('dashCashBalance').textContent = `Rs. ${cashBal.toLocaleString()}`;
-    document.getElementById('dashCashBalance').style.color = '#0f172a';
+    document.getElementById('dashCashBalance').style.color = (cashBal >= 0) ? '#0f172a' : '#dc2626';
   }
   if (document.getElementById('dashTotalBalance')) {
     document.getElementById('dashTotalBalance').textContent = `Rs. ${totalBal.toLocaleString()}`;
-    document.getElementById('dashTotalBalance').style.color = totalBal >= 0 ? '#0f172a' : '#dc2626';
+    document.getElementById('dashTotalBalance').style.color = (totalBal >= 0) ? '#0f172a' : '#dc2626';
   }
 
   // 4. Customer Overdue Payments Table
